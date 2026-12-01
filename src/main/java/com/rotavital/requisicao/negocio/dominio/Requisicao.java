@@ -189,6 +189,33 @@ public class Requisicao {
         return liberadas;
     }
 
+    /**
+     * Retira do pedido uma bolsa que o Estoque descartou (spec
+     * bolsa-descartada). So vale para bolsa DESCARTADA: uma bolsa ainda
+     * reservada sai por {@link #desfazerAlocacao}, que a devolve ao estoque.
+     * O status e recalculado pelas alocacoes que restam.
+     *
+     * @return true se a bolsa estava alocada nesta requisicao
+     */
+    public boolean retirarBolsaDescartada(String codigoRastreio) {
+        for (ItemRequisicao item : itens) {
+            for (Alocacao alocacao : List.copyOf(item.getAlocacoes())) {
+                Bolsa bolsa = alocacao.getBolsa();
+                if (!bolsa.getCodigoRastreio().equals(codigoRastreio)) {
+                    continue;
+                }
+                if (bolsa.getStatus() != StatusBolsa.DESCARTADA) {
+                    throw new OperacaoInvalidaException(
+                            "So bolsa descartada sai da alocacao por aqui. Status atual: " + bolsa.getStatus());
+                }
+                item.removerAlocacao(alocacao);
+                recalcularStatus();
+                return true;
+            }
+        }
+        return false;
+    }
+
     public boolean estaCompleta() {
         return !itens.isEmpty() && itens.stream().allMatch(ItemRequisicao::estaAtendido);
     }
