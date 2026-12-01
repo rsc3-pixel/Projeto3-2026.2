@@ -6,7 +6,6 @@ import com.rotavital.estoque.negocio.dominio.StatusBolsa;
 import com.rotavital.compartilhado.negocio.dominio.TipoHemocomponente;
 
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
@@ -63,7 +62,7 @@ public record BolsasEmRiscoResponse(
                     bolsa.getGrupoSanguineo(),
                     bolsa.getDataValidade(),
                     bolsa.getStatus(),
-                    ChronoUnit.DAYS.between(dataReferencia, bolsa.getDataValidade()));
+                    bolsa.getValidade().diasRestantes(dataReferencia));
         }
     }
 }

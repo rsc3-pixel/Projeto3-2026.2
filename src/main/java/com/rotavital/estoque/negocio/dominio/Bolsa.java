@@ -52,7 +52,7 @@ public class Bolsa {
         this.grupoSanguineo = grupoSanguineo;
         this.volumeMl = volumeMl;
         this.dataColeta = dataColeta;
-        this.dataValidade = dataColeta.plusDays(tipo.getValidadeDias());
+        this.dataValidade = Validade.aPartirDaColeta(dataColeta, tipo).vencimento();
         this.hemocentroOrigem = hemocentroOrigem;
         this.status = StatusBolsa.DISPONIVEL;
     }
@@ -66,8 +66,13 @@ public class Bolsa {
     public Hemocentro getHemocentroOrigem()   { return hemocentroOrigem; }
     public StatusBolsa getStatus()            { return status; }
 
+    /** A validade como objeto de valor: a regra de vencimento mora nela. */
+    public Validade getValidade() {
+        return new Validade(dataColeta, dataValidade);
+    }
+
     public boolean estaVencida(LocalDate dataReferencia) {
-        return dataReferencia.isAfter(dataValidade);
+        return getValidade().venceuEm(dataReferencia);
     }
 
     // -----------------------------------------------------------------------

@@ -264,7 +264,7 @@ public class IndicadorServico {
 
         List<Long> diasGerais = bolsas.stream()
                 .filter(b -> !b.estaVencida(hoje))
-                .map(b -> ChronoUnit.DAYS.between(hoje, b.getDataValidade()))
+                .map(b -> b.getValidade().diasRestantes(hoje))
                 .toList();
 
         long n = diasGerais.size();
@@ -278,7 +278,7 @@ public class IndicadorServico {
         for (TipoHemocomponente tipo : TipoHemocomponente.values()) {
             List<Long> diasComp = bolsas.stream()
                     .filter(b -> b.getTipo() == tipo && !b.estaVencida(hoje))
-                    .map(b -> ChronoUnit.DAYS.between(hoje, b.getDataValidade()))
+                    .map(b -> b.getValidade().diasRestantes(hoje))
                     .toList();
 
             if (diasComp.size() >= 2) {
@@ -318,7 +318,7 @@ public class IndicadorServico {
 
         List<Bolsa> criticas = validas.stream()
                 .filter(b -> {
-                    long dias = ChronoUnit.DAYS.between(hoje, b.getDataValidade());
+                    long dias = b.getValidade().diasRestantes(hoje);
                     return dias <= limiteDias;
                 })
                 .toList();
