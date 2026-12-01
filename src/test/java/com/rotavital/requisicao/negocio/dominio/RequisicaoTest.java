@@ -197,4 +197,44 @@ class RequisicaoTest {
             assertThat(requisicao.getStatus()).isEqualTo(StatusRequisicao.PENDENTE);
         }
     }
+
+    @Nested
+    @DisplayName("bolsa descartada (specs/requisicao/bolsa-descartada)")
+    class BolsaDescartada {
+
+        @Test
+        @DisplayName("Dado uma bolsa alocada que foi descartada, quando retirar, entao o item perde a alocacao e a requisicao volta a PENDENTE")
+        void retiraBolsaDescartada() {
+            Bolsa o = bolsa("B-5", O_NEG);
+            requisicao.alocar("I-1", o, AGORA);
+            o.descartar();
+
+            boolean retirou = requisicao.retirarBolsaDescartada("B-5");
+
+            assertThat(retirou).isTrue();
+            assertThat(requisicao.item("I-1").getAlocacoes()).isEmpty();
+            assertThat(requisicao.item("I-1").getQuantidadeAlocada()).isZero();
+            assertThat(requisicao.getStatus()).isEqualTo(StatusRequisicao.PENDENTE);
+        }
+
+        @Test
+        @DisplayName("Dado uma bolsa ainda reservada, quando retirar por este caminho, entao recusa: ela sai pelo desfazer alocacao")
+        void recusaBolsaAindaReservada() {
+            requisicao.alocar("I-1", bolsa("B-5", O_NEG), AGORA);
+
+            assertThatThrownBy(() -> requisicao.retirarBolsaDescartada("B-5"))
+                    .isInstanceOf(OperacaoInvalidaException.class)
+                    .hasMessageContaining("descartada");
+            assertThat(requisicao.getStatus()).isEqualTo(StatusRequisicao.PARCIALMENTE_ATENDIDA);
+        }
+
+        @Test
+        @DisplayName("Dado uma bolsa que nao esta alocada nesta requisicao, quando retirar, entao nada muda")
+        void bolsaDeOutroPedidoNaoMudaNada() {
+            requisicao.alocar("I-1", bolsa("B-1", O_NEG), AGORA);
+
+            assertThat(requisicao.retirarBolsaDescartada("OUTRA")).isFalse();
+            assertThat(requisicao.getStatus()).isEqualTo(StatusRequisicao.PARCIALMENTE_ATENDIDA);
+        }
+    }
 }
