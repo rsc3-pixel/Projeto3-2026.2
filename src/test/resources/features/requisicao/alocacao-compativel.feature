@@ -37,3 +37,12 @@ Funcionalidade: Alocar bolsa compatível a um item da requisição
     Dado uma bolsa "B-4" de CONCENTRADO_HEMACIAS O- cuja validade terminou ontem
     Quando a técnica alocar a bolsa "B-4" ao item
     Então a alocação é recusada com a mensagem "Bolsa vencida"
+
+  # specs/requisicao/bolsa-descartada/spec.md
+  Cenário: Bolsa reservada descartada deixa de contar para o item
+    Dado uma bolsa "B-5" de CONCENTRADO_HEMACIAS O- disponível, dentro da validade
+    E que a técnica alocou a bolsa "B-5" ao item
+    Quando o hemocentro descartar a bolsa "B-5"
+    Então a bolsa "B-5" fica DESCARTADA
+    E o item não tem mais a bolsa "B-5" alocada
+    E a requisição fica PENDENTE
