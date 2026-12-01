@@ -8,6 +8,8 @@
 
 ---
 
+> **Atualização de 01/12/2026 (U2 Parte 3):** o código foi reorganizado por bounded context e por camada (`<contexto>/apresentacao`, `negocio/aplicacao`, `negocio/dominio`, `dados`), os repositórios foram para a camada `dados` e os contextos passaram a conversar por interfaces públicas. Onde este documento cita pacotes como `dominio`, `dominio.repositorio` ou `aplicacao`, vale a estrutura descrita em [README, seção Arquitetura](../README.md#arquitetura). As regras de domínio descritas aqui não mudaram.
+
 ## Como ler
 
 Cada classe foi classificada pelo que o código mostra, sem inferir intenção além disso:

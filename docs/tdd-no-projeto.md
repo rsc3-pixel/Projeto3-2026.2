@@ -26,7 +26,7 @@ A mensagem do commit `79fa503` (24/10/2026), que fecha PI3-30, PI3-108 e PI3-109
 2. **O teste de contagem achou a corrida real.** O segundo teste ([ContagemItemConcorrenteTest](../src/test/java/com/rotavital/concorrencia/ContagemItemConcorrenteTest.java)) aloca bolsas **diferentes** ao **mesmo** item, ao mesmo tempo. Cada thread lia `quantidadeAlocada`, somava um e gravava. Duas liam o mesmo valor, e a segunda escrita apagava a primeira. Resultado medido: duas alocações aceitas, uma registrada. Na operação, o sistema acharia o item menos atendido do que estava e alocaria mais sangue do que o hospital pediu.
 3. **A primeira correção acertou a contagem e criou outro problema.** `@Version` em `ItemRequisicao` faz a segunda transação falhar em vez de sobrescrever. A contagem ficou exata, mas só uma alocação passava por rodada.
 4. **A tentativa de repetir dentro do serviço não gravava nada.** Chamar um método `@Transactional` de dentro da própria classe não passa pelo proxy do Spring, e a transação não acontece. Nessa fase o teste também revelou uma fraqueza própria: com zero aceitas e zero registradas, a igualdade valia e o teste passava sem provar nada. Por isso ele ganhou um piso, `alocadas > 0`, com o comentário que explica o motivo.
-5. **A repetição foi para uma classe separada.** [AlocacaoComRepeticao](../src/main/java/com/rotavital/aplicacao/AlocacaoComRepeticao.java) refaz a alocação sobre o estado novo, até três vezes, e é o caminho que a API usa.
+5. **A repetição foi para uma classe separada.** [AlocacaoComRepeticao](../src/main/java/com/rotavital/requisicao/negocio/aplicacao/AlocacaoComRepeticao.java) refaz a alocação sobre o estado novo, até três vezes, e é o caminho que a API usa.
 
 Progressão medida, como registrada no commit:
 
@@ -60,10 +60,10 @@ O número coincide com o "duas aceitas, uma registrada" do commit original. Com 
 Para repetir em qualquer máquina:
 
 ```bash
-# 1. comentar a linha @Version em src/main/java/com/rotavital/dominio/ItemRequisicao.java
+# 1. comentar a linha @Version em src/main/java/com/rotavital/requisicao/negocio/dominio/ItemRequisicao.java
 ./mvnw test -Dtest=ContagemItemConcorrenteTest      # vermelho: expected <2> but was <1>
 # 2. restaurar o arquivo
-git checkout -- src/main/java/com/rotavital/dominio/ItemRequisicao.java
+git checkout -- src/main/java/com/rotavital/requisicao/negocio/dominio/ItemRequisicao.java
 ./mvnw test -Dtest=ContagemItemConcorrenteTest      # verde
 ```
 
@@ -112,10 +112,10 @@ A suíte tem 39 classes de teste. Na execução completa de 10/11/2026 sobre a `
 
 | Teste | O que protege |
 |---|---|
-| [MatrizCompatibilidadeTest](../src/test/java/com/rotavital/compatibilidade/MatrizCompatibilidadeTest.java) | a tabela ABO/Rh por hemocomponente, a assimetria doador e receptor, e a tabela invertida do plasma |
+| [MatrizCompatibilidadeTest](../src/test/java/com/rotavital/compartilhado/negocio/dominio/MatrizCompatibilidadeTest.java) | a tabela ABO/Rh por hemocomponente, a assimetria doador e receptor, e a tabela invertida do plasma |
 | [CasosBordaCompatibilidadeTest](../src/test/java/com/rotavital/alocacao/CasosBordaCompatibilidadeTest.java) (PI3-130) | que a resposta certa da tabela chega inteira até a bolsa escolhida, inclusive com argumento nulo e estoque todo incompatível |
 | [CompatibilidadeAlocacaoTest](../src/test/java/com/rotavital/api/CompatibilidadeAlocacaoTest.java) (HU-08) | que a API aceita bolsa compatível, não só idêntica, e recusa a incompatível com 409 |
-| [SelecaoFefoTest](../src/test/java/com/rotavital/alocacao/SelecaoFefoTest.java) | FEFO: filtro antes da ordenação, bolsa vencida ou indisponível nunca escolhida, borda da validade no próprio dia, desempate por código |
+| [SelecaoFefoTest](../src/test/java/com/rotavital/estoque/negocio/dominio/SelecaoFefoTest.java) | FEFO: filtro antes da ordenação, bolsa vencida ou indisponível nunca escolhida, borda da validade no próprio dia, desempate por código |
 | [FilaPrioridadeFefoTest](../src/test/java/com/rotavital/estruturas/FilaPrioridadeFefoTest.java) | a ordem da fila por inserção ordenada, que a seleção FEFO e a alocação com rota reusam |
 | [TemperaturaRemessaTest](../src/test/java/com/rotavital/api/TemperaturaRemessaTest.java) (HU-07) | a faixa de cadeia fria por componente embarcado: a mesma leitura pode estar certa para hemácias e ser excursão para plaquetas |
 
@@ -146,21 +146,21 @@ A suíte tem 39 classes de teste. Na execução completa de 10/11/2026 sobre a `
 |---|---|
 | [GrafoTest](../src/test/java/com/rotavital/estruturas/GrafoTest.java), [DijkstraTest](../src/test/java/com/rotavital/estruturas/DijkstraTest.java) | a lista de adjacência, a recusa de peso negativo e o caminho mínimo em minutos |
 | [DijkstraCasosSemSolucaoTest](../src/test/java/com/rotavital/estruturas/DijkstraCasosSemSolucaoTest.java) (PI3-19) | que rota inexistente é resposta tratada, não exceção |
-| [ServicoAlocacaoRotaTest](../src/test/java/com/rotavital/alocacao/ServicoAlocacaoRotaTest.java) (PI3-58) | que bolsa em unidade inalcançável nunca é escolhida |
-| [MotivoFalhaAlocacaoTest](../src/test/java/com/rotavital/alocacao/MotivoFalhaAlocacaoTest.java) (PI3-57) | os três motivos de falha, distinguíveis e sem exceção |
+| [ServicoAlocacaoRotaTest](../src/test/java/com/rotavital/roteirizacao/negocio/dominio/ServicoAlocacaoRotaTest.java) (PI3-58) | que bolsa em unidade inalcançável nunca é escolhida |
+| [MotivoFalhaAlocacaoTest](../src/test/java/com/rotavital/roteirizacao/negocio/dominio/MotivoFalhaAlocacaoTest.java) (PI3-57) | os três motivos de falha, distinguíveis e sem exceção |
 | [CriteriosAceiteAlocacaoTest](../src/test/java/com/rotavital/alocacao/CriteriosAceiteAlocacaoTest.java) (PI3-59) | os seis critérios de aceite do card, um teste por critério |
 | [PropriedadesAlocacaoTest](../src/test/java/com/rotavital/alocacao/PropriedadesAlocacaoTest.java) | centenas de cenários gerados, conferidos contra um oráculo de força bruta (seção 4.6) |
 | [VizinhoMaisProximoTest](../src/test/java/com/rotavital/estruturas/VizinhoMaisProximoTest.java) (PI3-150) | a roteirização gulosa, o desempate determinístico e os pontos inalcançáveis |
-| [CarregadorMalhaTest](../src/test/java/com/rotavital/rede/CarregadorMalhaTest.java) | a malha das 12 unidades reais gerada a partir das premissas |
+| [CarregadorMalhaTest](../src/test/java/com/rotavital/roteirizacao/negocio/dominio/CarregadorMalhaTest.java) | a malha das 12 unidades reais gerada a partir das premissas |
 | [DemoPontaAPontaTest](../src/test/java/com/rotavital/alocacao/DemoPontaAPontaTest.java) (PI3-61) | a demonstração com sucesso e os três motivos de falha, cada cena com asserção |
 
 ### 4.5 Indicadores, estruturas, configuração e desempenho
 
 | Teste | O que protege |
 |---|---|
-| [IndicadorServicoTest](../src/test/java/com/rotavital/aplicacao/IndicadorServicoTest.java), [IndicadorControllerTest](../src/test/java/com/rotavital/api/IndicadorControllerTest.java) | os cálculos de estoque, cobertura, descarte e validade, e os endpoints que os expõem |
-| [IndicadorServicoDadosSinteticosTest](../src/test/java/com/rotavital/aplicacao/IndicadorServicoDadosSinteticosTest.java) | que o Java reproduz, campo a campo, a análise em Python sobre as 2.000 bolsas oficiais (seção 4.6) |
-| [ModeloDemandaTest](../src/test/java/com/rotavital/estatistica/ModeloDemandaTest.java) | as distribuições Binomial Negativa e Poisson do risco de desabastecimento |
+| [IndicadorServicoTest](../src/test/java/com/rotavital/indicadores/negocio/aplicacao/IndicadorServicoTest.java), [IndicadorControllerTest](../src/test/java/com/rotavital/api/IndicadorControllerTest.java) | os cálculos de estoque, cobertura, descarte e validade, e os endpoints que os expõem |
+| [IndicadorServicoDadosSinteticosTest](../src/test/java/com/rotavital/indicadores/negocio/aplicacao/IndicadorServicoDadosSinteticosTest.java) | que o Java reproduz, campo a campo, a análise em Python sobre as 2.000 bolsas oficiais (seção 4.6) |
+| [ModeloDemandaTest](../src/test/java/com/rotavital/indicadores/negocio/dominio/ModeloDemandaTest.java) | as distribuições Binomial Negativa e Poisson do risco de desabastecimento |
 | [IndiceEstoqueTest](../src/test/java/com/rotavital/estruturas/IndiceEstoqueTest.java) | busca por chave composta, contrato de `equals` e `hashCode`, e hash sem colisão e estável entre execuções |
 | `ListaEstoqueTest`, `FilaRequisicoesTest`, `PilhaHistoricoTest` | as estruturas feitas à mão da AED, espelhadas da versão em C |
 | [PerfilProducaoTest](../src/test/java/com/rotavital/infraestrutura/PerfilProducaoTest.java) | as decisões de segurança de produção: console do H2 desligado, sem stack trace, actuator só com health, sem senha no arquivo, porta e timeout alinhados ao Nginx |
