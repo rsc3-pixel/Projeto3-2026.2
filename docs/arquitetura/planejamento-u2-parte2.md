@@ -124,7 +124,7 @@ Critérios de aceite:
 
 ### Cenário Gherkin
 
-O arquivo completo, com os quatro critérios, está em [alocacao-compativel.feature](alocacao-compativel.feature) e será executado com Cucumber na Parte 3. Os mesmos casos já rodam hoje como testes JUnit em `RequisicaoTest` e `BolsaTest`.
+O arquivo completo, com os quatro critérios, está em [src/test/resources/features/requisicao/alocacao-compativel.feature](../../src/test/resources/features/requisicao/alocacao-compativel.feature) e será executado com Cucumber na Parte 3. Os mesmos casos já rodam hoje como testes JUnit em `RequisicaoTest` e `BolsaTest`.
 
 ```gherkin
 # language: pt

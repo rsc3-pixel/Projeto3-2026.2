@@ -2,8 +2,8 @@
 # História âncora do agregado Requisição (Trabalho U2, Parte 2, seção B).
 # Invariantes cobertas: I1 (item não recebe mais do que pediu) e I2 (só bolsa
 # disponível, na validade, do mesmo componente e de grupo compatível).
-# Será executado com Cucumber na Parte 3; os mesmos casos já rodam como JUnit
-# em RequisicaoTest e BolsaTest.
+# Executado pelo Cucumber a cada "./mvnw test" (suite CucumberTest, passos em
+# com.rotavital.requisicao.bdd), então também roda na esteira de CI.
 
 Funcionalidade: Alocar bolsa compatível a um item da requisição
   Como técnica do hemocentro
