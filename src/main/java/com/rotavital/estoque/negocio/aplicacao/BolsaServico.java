@@ -202,6 +202,10 @@ public class BolsaServico implements ConsultaEstoque {
         }
         Bolsa salva = bolsas.save(bolsa);
         eventos.publishEvent(new BolsaAlterada(salva));
+        if (novoStatus == StatusBolsa.DESCARTADA) {
+            // Evento entre contextos: quem tiver a bolsa alocada decide o que fazer.
+            eventos.publishEvent(new BolsaDescartada(salva.getCodigoRastreio()));
+        }
         return salva;
     }
 
