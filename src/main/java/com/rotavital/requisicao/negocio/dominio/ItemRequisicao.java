@@ -64,7 +64,8 @@ public class ItemRequisicao {
         this.id = id;
         this.tipo = tipo;
         this.grupoSanguineo = grupoSanguineo;
-        this.quantidadeSolicitada = quantidadeSolicitada;
+        // A regra "pelo menos 1 bolsa" mora no objeto de valor, nao so na API.
+        this.quantidadeSolicitada = new Quantidade(quantidadeSolicitada).valor();
         this.quantidadeAlocada = 0;
     }
 
