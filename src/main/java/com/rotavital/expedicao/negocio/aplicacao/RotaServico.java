@@ -1,5 +1,6 @@
 package com.rotavital.expedicao.negocio.aplicacao;
 
+import com.rotavital.estoque.negocio.aplicacao.BolsaServico;
 import com.rotavital.cadastro.negocio.aplicacao.HemocentroServico;
 import com.rotavital.cadastro.negocio.aplicacao.HospitalServico;
 import com.rotavital.roteirizacao.negocio.aplicacao.RoteirizacaoServico;
@@ -12,7 +13,6 @@ import com.rotavital.cadastro.negocio.dominio.Hospital;
 import com.rotavital.expedicao.negocio.dominio.Rota;
 import com.rotavital.expedicao.negocio.dominio.StatusRota;
 import com.rotavital.estruturas.ResultadoRota;
-import com.rotavital.estoque.dados.BolsaRepository;
 import com.rotavital.expedicao.dados.RotaRepository;
 import com.rotavital.estoque.negocio.aplicacao.BolsaAlterada;
 import com.rotavital.compartilhado.negocio.dominio.OperacaoInvalidaException;
@@ -29,14 +29,14 @@ import java.util.UUID;
 public class RotaServico {
 
     private final RotaRepository rotas;
-    private final BolsaRepository bolsas;
+    private final BolsaServico bolsas;
     private final HemocentroServico hemocentroServico;
     private final HospitalServico hospitalServico;
     private final RoteirizacaoServico roteirizacao;
     private final ApplicationEventPublisher eventos;
 
     public RotaServico(RotaRepository rotas,
-                       BolsaRepository bolsas,
+                       BolsaServico bolsas,
                        HemocentroServico hemocentroServico,
                        HospitalServico hospitalServico,
                        RoteirizacaoServico roteirizacao,
@@ -174,8 +174,7 @@ public class RotaServico {
     @Transactional
     public BolsaResponse embarcar(String rotaId, EmbarqueBolsaRequest dados) {
         Rota rota = buscar(rotaId);
-        Bolsa bolsa = bolsas.findById(dados.bolsaId())
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Bolsa", dados.bolsaId()));
+        Bolsa bolsa = bolsas.buscar(dados.bolsaId());
 
         rota.embarcar(bolsa);
         rotas.save(rota);

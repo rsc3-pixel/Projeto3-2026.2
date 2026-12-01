@@ -9,7 +9,6 @@ import com.rotavital.cadastro.negocio.dominio.Hemocentro;
 import com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo;
 import com.rotavital.estoque.negocio.dominio.StatusBolsa;
 import com.rotavital.compartilhado.negocio.dominio.TipoHemocomponente;
-import com.rotavital.requisicao.dados.AlocacaoRepository;
 import com.rotavital.estoque.dados.BolsaRepository;
 import com.rotavital.compartilhado.negocio.dominio.OperacaoInvalidaException;
 import com.rotavital.compartilhado.negocio.dominio.RecursoNaoEncontradoException;
@@ -24,21 +23,27 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-public class BolsaServico {
+public class BolsaServico implements ConsultaEstoque {
 
     private final BolsaRepository bolsas;
-    private final AlocacaoRepository alocacoes;
+    private final UsoDeBolsa usoDeBolsa;
     private final HemocentroServico hemocentroServico;
     private final ApplicationEventPublisher eventos;
 
     public BolsaServico(BolsaRepository bolsas,
-                        AlocacaoRepository alocacoes,
+                        UsoDeBolsa usoDeBolsa,
                         HemocentroServico hemocentroServico,
                         ApplicationEventPublisher eventos) {
         this.bolsas = bolsas;
-        this.alocacoes = alocacoes;
+        this.usoDeBolsa = usoDeBolsa;
         this.hemocentroServico = hemocentroServico;
         this.eventos = eventos;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Bolsa> todasAsBolsas() {
+        return bolsas.findAllComHemocentro();
     }
 
     @Transactional(readOnly = true)
@@ -204,7 +209,7 @@ public class BolsaServico {
     public void remover(String id) {
         Bolsa bolsa = buscar(id);
 
-        if (alocacoes.existsByBolsaCodigoRastreio(id)) {
+        if (usoDeBolsa.estaAlocada(id)) {
             throw new OperacaoInvalidaException(
                     "Bolsa esta alocada a uma requisicao e nao pode ser removida");
         }

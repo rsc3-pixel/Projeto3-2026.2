@@ -1,5 +1,6 @@
 package com.rotavital.requisicao.negocio.aplicacao;
 
+import com.rotavital.estoque.negocio.aplicacao.BolsaServico;
 import com.rotavital.cadastro.negocio.aplicacao.HospitalServico;
 import com.rotavital.estoque.negocio.aplicacao.IndiceEstoqueServico;
 
@@ -11,7 +12,6 @@ import com.rotavital.requisicao.negocio.dominio.ItemRequisicao;
 import com.rotavital.requisicao.negocio.dominio.Requisicao;
 import com.rotavital.requisicao.negocio.dominio.PrioridadeRequisicao;
 import com.rotavital.requisicao.negocio.dominio.StatusRequisicao;
-import com.rotavital.estoque.dados.BolsaRepository;
 import com.rotavital.requisicao.dados.RequisicaoRepository;
 import com.rotavital.estoque.negocio.aplicacao.BolsaAlterada;
 import com.rotavital.compartilhado.negocio.dominio.OperacaoInvalidaException;
@@ -26,16 +26,16 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-public class RequisicaoServico {
+public class RequisicaoServico implements ConsultaRequisicoes {
 
     private final RequisicaoRepository requisicoes;
-    private final BolsaRepository bolsas;
+    private final BolsaServico bolsas;
     private final HospitalServico hospitalServico;
     private final IndiceEstoqueServico indiceEstoque;
     private final ApplicationEventPublisher eventos;
 
     public RequisicaoServico(RequisicaoRepository requisicoes,
-                             BolsaRepository bolsas,
+                             BolsaServico bolsas,
                              HospitalServico hospitalServico,
                              IndiceEstoqueServico indiceEstoque,
                              ApplicationEventPublisher eventos) {
@@ -58,6 +58,12 @@ public class RequisicaoServico {
      * carregada por demanda: fora da transacao, o Hibernate ja fechou a sessao
      * e o acesso lanca {@code LazyInitializationException}.</p>
      */
+    @Override
+    @Transactional(readOnly = true)
+    public List<Requisicao> todasAsRequisicoes() {
+        return requisicoes.findAllComHospitalEItens();
+    }
+
     @Transactional(readOnly = true)
     public List<RequisicaoResponse> listar(StatusRequisicao status, String hospitalId,
                                            PrioridadeRequisicao prioridade) {
@@ -191,8 +197,7 @@ public class RequisicaoServico {
     public AlocacaoResponse alocar(String requisicaoId, String itemId,
                                    AlocacaoRequest dados) {
         Requisicao requisicao = buscar(requisicaoId);
-        Bolsa bolsa = bolsas.findById(dados.bolsaId())
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Bolsa", dados.bolsaId()));
+        Bolsa bolsa = bolsas.buscar(dados.bolsaId());
 
         Alocacao alocacao = requisicao.alocar(itemId, bolsa, LocalDateTime.now());
         // A bolsa sai do indice de estoque, mas so depois do commit: se esta

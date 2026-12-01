@@ -9,8 +9,8 @@ import com.rotavital.requisicao.negocio.dominio.Requisicao;
 import com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo;
 import com.rotavital.requisicao.negocio.dominio.PrioridadeRequisicao;
 import com.rotavital.compartilhado.negocio.dominio.TipoHemocomponente;
-import com.rotavital.estoque.dados.BolsaRepository;
-import com.rotavital.requisicao.dados.RequisicaoRepository;
+import com.rotavital.estoque.negocio.aplicacao.ConsultaEstoque;
+import com.rotavital.requisicao.negocio.aplicacao.ConsultaRequisicoes;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -56,10 +56,10 @@ class IndicadorServicoDadosSinteticosTest {
     private static List<Requisicao> requisicoes;
 
     @Mock
-    private BolsaRepository bolsaRepository;
+    private ConsultaEstoque consultaEstoque;
 
     @Mock
-    private RequisicaoRepository requisicaoRepository;
+    private ConsultaRequisicoes consultaRequisicoes;
 
     @InjectMocks
     private IndicadorServico indicadorServico;
@@ -119,8 +119,8 @@ class IndicadorServicoDadosSinteticosTest {
 
     @BeforeEach
     void prepararRepositorios() {
-        lenient().when(bolsaRepository.findAllComHemocentro()).thenReturn(bolsas);
-        lenient().when(requisicaoRepository.findAllComHospitalEItens()).thenReturn(requisicoes);
+        lenient().when(consultaEstoque.todasAsBolsas()).thenReturn(bolsas);
+        lenient().when(consultaRequisicoes.todasAsRequisicoes()).thenReturn(requisicoes);
     }
 
     @Test

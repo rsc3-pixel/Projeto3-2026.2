@@ -10,8 +10,8 @@ import com.rotavital.requisicao.negocio.dominio.Requisicao;
 import com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo;
 import com.rotavital.compartilhado.negocio.dominio.TipoHemocomponente;
 import com.rotavital.indicadores.negocio.dominio.ModeloDemanda;
-import com.rotavital.estoque.dados.BolsaRepository;
-import com.rotavital.requisicao.dados.RequisicaoRepository;
+import com.rotavital.estoque.negocio.aplicacao.ConsultaEstoque;
+import com.rotavital.requisicao.negocio.aplicacao.ConsultaRequisicoes;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,19 +51,19 @@ public class IndicadorServico {
             "Binomial Negativa parametrizada pela media e pela variancia da serie diaria de requisicoes; "
             + "Poisson calculada so como referencia, porque supoe variancia igual a media";
 
-    private final BolsaRepository bolsaRepository;
-    private final RequisicaoRepository requisicaoRepository;
+    private final ConsultaEstoque estoque;
+    private final ConsultaRequisicoes requisicoesPublicadas;
 
-    public IndicadorServico(BolsaRepository bolsaRepository, RequisicaoRepository requisicaoRepository) {
-        this.bolsaRepository = bolsaRepository;
-        this.requisicaoRepository = requisicaoRepository;
+    public IndicadorServico(ConsultaEstoque estoque, ConsultaRequisicoes requisicoesPublicadas) {
+        this.estoque = estoque;
+        this.requisicoesPublicadas = requisicoesPublicadas;
     }
 
     /**
      * Conta bolsas por grupo sanguineo com percentuais sobre o estoque total.
      */
     public List<EstoquePorTipoResponse> estoquePorTipoSanguineo() {
-        List<Bolsa> bolsas = bolsaRepository.findAllComHemocentro();
+        List<Bolsa> bolsas = estoque.todasAsBolsas();
         long total = bolsas.size();
 
         Map<GrupoSanguineo, Long> contagem = new EnumMap<>(GrupoSanguineo.class);
@@ -90,7 +90,7 @@ public class IndicadorServico {
      * Conta bolsas por componente com percentuais sobre o estoque total.
      */
     public List<EstoquePorComponenteResponse> estoquePorComponente() {
-        List<Bolsa> bolsas = bolsaRepository.findAllComHemocentro();
+        List<Bolsa> bolsas = estoque.todasAsBolsas();
         long total = bolsas.size();
 
         Map<TipoHemocomponente, Long> contagem = new EnumMap<>(TipoHemocomponente.class);
@@ -119,8 +119,8 @@ public class IndicadorServico {
      */
     public List<DescarteComponenteResponse> taxaDescartePorComponente(LocalDate dataReferencia) {
         LocalDate hoje = dataReferencia != null ? dataReferencia : LocalDate.now();
-        List<Bolsa> bolsas = bolsaRepository.findAllComHemocentro();
-        List<Requisicao> requisicoes = requisicaoRepository.findAllComHospitalEItens();
+        List<Bolsa> bolsas = estoque.todasAsBolsas();
+        List<Requisicao> requisicoes = requisicoesPublicadas.todasAsRequisicoes();
 
         Set<String> evitaveis = vencidasComDemandaCompativel(bolsas, requisicoes, hoje);
         return resumirDescartePorComponente(bolsas, hoje, evitaveis);
@@ -134,8 +134,8 @@ public class IndicadorServico {
                                                                 PeriodoDescarte granularidade) {
         LocalDate hoje = dataReferencia != null ? dataReferencia : LocalDate.now();
         PeriodoDescarte periodo = granularidade != null ? granularidade : PeriodoDescarte.SEMANA;
-        List<Bolsa> bolsas = bolsaRepository.findAllComHemocentro();
-        List<Requisicao> requisicoes = requisicaoRepository.findAllComHospitalEItens();
+        List<Bolsa> bolsas = estoque.todasAsBolsas();
+        List<Requisicao> requisicoes = requisicoesPublicadas.todasAsRequisicoes();
 
         Set<String> evitaveis = vencidasComDemandaCompativel(bolsas, requisicoes, hoje);
 
@@ -173,8 +173,8 @@ public class IndicadorServico {
      */
     public DesabastecimentoResponse probabilidadeDesabastecimento(LocalDate dataReferencia) {
         LocalDate hoje = dataReferencia != null ? dataReferencia : LocalDate.now();
-        List<Bolsa> bolsas = bolsaRepository.findAllComHemocentro();
-        List<Requisicao> requisicoes = requisicaoRepository.findAllComHospitalEItens();
+        List<Bolsa> bolsas = estoque.todasAsBolsas();
+        List<Requisicao> requisicoes = requisicoesPublicadas.todasAsRequisicoes();
 
         Map<GrupoSanguineo, Long> disponivel = new EnumMap<>(GrupoSanguineo.class);
         Map<GrupoSanguineo, Long> demandado = new EnumMap<>(GrupoSanguineo.class);
@@ -260,7 +260,7 @@ public class IndicadorServico {
      */
     public ValidadeResponse dispersaoValidade(LocalDate dataReferencia) {
         LocalDate hoje = dataReferencia != null ? dataReferencia : LocalDate.now();
-        List<Bolsa> bolsas = bolsaRepository.findAllComHemocentro();
+        List<Bolsa> bolsas = estoque.todasAsBolsas();
 
         List<Long> diasGerais = bolsas.stream()
                 .filter(b -> !b.estaVencida(hoje))
@@ -310,7 +310,7 @@ public class IndicadorServico {
      */
     public BolsaCriticaResponse bolsasProximasDoVencimento(int limiteDias, LocalDate dataReferencia) {
         LocalDate hoje = dataReferencia != null ? dataReferencia : LocalDate.now();
-        List<Bolsa> todas = bolsaRepository.findAllComHemocentro();
+        List<Bolsa> todas = estoque.todasAsBolsas();
 
         List<Bolsa> validas = todas.stream()
                 .filter(b -> !b.estaVencida(hoje))
@@ -337,8 +337,8 @@ public class IndicadorServico {
      */
     public List<CoberturaResponse> coberturaPorTipo(LocalDate dataReferencia) {
         LocalDate hoje = dataReferencia != null ? dataReferencia : LocalDate.now();
-        List<Bolsa> bolsas = bolsaRepository.findAllComHemocentro();
-        List<Requisicao> requisicoes = requisicaoRepository.findAllComHospitalEItens();
+        List<Bolsa> bolsas = estoque.todasAsBolsas();
+        List<Requisicao> requisicoes = requisicoesPublicadas.todasAsRequisicoes();
 
         Map<GrupoSanguineo, Long> disponivel = new EnumMap<>(GrupoSanguineo.class);
         Map<GrupoSanguineo, Long> demandado = new EnumMap<>(GrupoSanguineo.class);

@@ -1,33 +1,25 @@
 package com.rotavital.cadastro.negocio.aplicacao;
 
 import com.rotavital.cadastro.negocio.dominio.Hemocentro;
-import com.rotavital.compartilhado.negocio.dominio.OperacaoInvalidaException;
-import com.rotavital.estoque.dados.BolsaRepository;
 import com.rotavital.cadastro.dados.HemocentroRepository;
-import com.rotavital.expedicao.dados.RotaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
  * Casos de uso do hemocentro. O comum a toda unidade vem de
- * {@link ServicoDeUnidade}; aqui fica o CNPJ e o que impede a remocao.
+ * {@link ServicoDeUnidade}; aqui fica o CNPJ.
  */
 @Service
 public class HemocentroServico extends ServicoDeUnidade<Hemocentro> {
 
     private final HemocentroRepository hemocentros;
-    private final BolsaRepository bolsas;
-    private final RotaRepository rotas;
 
-    public HemocentroServico(HemocentroRepository hemocentros,
-                             BolsaRepository bolsas,
-                             RotaRepository rotas) {
-        super(hemocentros, "Hemocentro", "CNPJ");
+    public HemocentroServico(HemocentroRepository hemocentros, List<VinculoComUnidade> vinculos) {
+        super(hemocentros, "Hemocentro", "CNPJ", vinculos);
         this.hemocentros = hemocentros;
-        this.bolsas = bolsas;
-        this.rotas = rotas;
     }
 
     @Transactional
@@ -49,18 +41,5 @@ public class HemocentroServico extends ServicoDeUnidade<Hemocentro> {
     @Override
     protected boolean registroEmUso(String cnpj) {
         return hemocentros.existsByCnpj(cnpj);
-    }
-
-    /** Hemocentro com estoque ou com rotas de origem perderia o rastro das bolsas. */
-    @Override
-    protected void exigirSemVinculos(String id) {
-        if (!bolsas.findByHemocentroOrigemId(id).isEmpty()) {
-            throw new OperacaoInvalidaException(
-                    "Hemocentro possui bolsas cadastradas e nao pode ser removido");
-        }
-        if (rotas.countByOrigemId(id) > 0) {
-            throw new OperacaoInvalidaException(
-                    "Hemocentro possui rotas vinculadas e nao pode ser removido");
-        }
     }
 }

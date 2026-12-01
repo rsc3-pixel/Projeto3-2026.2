@@ -1,5 +1,7 @@
 package com.rotavital.roteirizacao.negocio.aplicacao;
 
+import com.rotavital.cadastro.negocio.aplicacao.HospitalServico;
+import com.rotavital.cadastro.negocio.aplicacao.HemocentroServico;
 import com.rotavital.cadastro.negocio.dominio.Endereco;
 import com.rotavital.cadastro.negocio.dominio.Hemocentro;
 import com.rotavital.cadastro.negocio.dominio.Hospital;
@@ -11,8 +13,6 @@ import com.rotavital.estruturas.ResultadoRoteiro;
 import com.rotavital.estruturas.VizinhoMaisProximo;
 import com.rotavital.roteirizacao.negocio.dominio.CarregadorMalha;
 import com.rotavital.roteirizacao.negocio.dominio.UnidadeRede;
-import com.rotavital.cadastro.dados.HemocentroRepository;
-import com.rotavital.cadastro.dados.HospitalRepository;
 import com.rotavital.compartilhado.negocio.dominio.RecursoNaoEncontradoException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,10 +48,10 @@ import java.util.Map;
 @Service
 public class RoteirizacaoServico {
 
-    private final HemocentroRepository hemocentros;
-    private final HospitalRepository hospitais;
+    private final HemocentroServico hemocentros;
+    private final HospitalServico hospitais;
 
-    public RoteirizacaoServico(HemocentroRepository hemocentros, HospitalRepository hospitais) {
+    public RoteirizacaoServico(HemocentroServico hemocentros, HospitalServico hospitais) {
         this.hemocentros = hemocentros;
         this.hospitais = hospitais;
     }
@@ -121,10 +121,10 @@ public class RoteirizacaoServico {
      */
     private Map<String, Local> unidadesDaRede() {
         Map<String, Local> unidades = new LinkedHashMap<>();
-        for (Hemocentro h : hemocentros.findAll()) {
+        for (Hemocentro h : hemocentros.listar(null, null)) {
             unidades.put(h.getId(), h);
         }
-        for (Hospital h : hospitais.findAll()) {
+        for (Hospital h : hospitais.listar(null, null)) {
             unidades.put(h.getId(), h);
         }
         return unidades;

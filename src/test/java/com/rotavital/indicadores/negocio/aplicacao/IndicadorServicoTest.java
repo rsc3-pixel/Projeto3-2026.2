@@ -9,8 +9,8 @@ import com.rotavital.requisicao.negocio.dominio.Requisicao;
 import com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo;
 import com.rotavital.requisicao.negocio.dominio.PrioridadeRequisicao;
 import com.rotavital.compartilhado.negocio.dominio.TipoHemocomponente;
-import com.rotavital.estoque.dados.BolsaRepository;
-import com.rotavital.requisicao.dados.RequisicaoRepository;
+import com.rotavital.estoque.negocio.aplicacao.ConsultaEstoque;
+import com.rotavital.requisicao.negocio.aplicacao.ConsultaRequisicoes;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,10 +32,10 @@ import static org.mockito.Mockito.when;
 class IndicadorServicoTest {
 
     @Mock
-    private BolsaRepository bolsaRepository;
+    private ConsultaEstoque consultaEstoque;
 
     @Mock
-    private RequisicaoRepository requisicaoRepository;
+    private ConsultaRequisicoes consultaRequisicoes;
 
     @InjectMocks
     private IndicadorServico indicadorServico;
@@ -67,8 +67,8 @@ class IndicadorServicoTest {
         // Hemacias valem 42 dias: coletada em 30/07 venceu em 10/09; coletada em 10/08 vale ate 21/09.
         Bolsa vencida = new Bolsa("B1", TipoHemocomponente.CONCENTRADO_HEMACIAS, GrupoSanguineo.O_POS, 450, LocalDate.of(2026, 7, 30), h);
         Bolsa valida = new Bolsa("B2", TipoHemocomponente.CONCENTRADO_HEMACIAS, GrupoSanguineo.O_POS, 450, LocalDate.of(2026, 8, 10), h);
-        when(bolsaRepository.findAllComHemocentro()).thenReturn(List.of(valida, vencida));
-        when(requisicaoRepository.findAllComHospitalEItens()).thenReturn(List.of());
+        when(consultaEstoque.todasAsBolsas()).thenReturn(List.of(valida, vencida));
+        when(consultaRequisicoes.todasAsRequisicoes()).thenReturn(List.of());
 
         List<DescartePeriodoResponse> semanas = indicadorServico.taxaDescartePorPeriodo(hoje, PeriodoDescarte.SEMANA);
 
@@ -101,8 +101,8 @@ class IndicadorServicoTest {
         Bolsa plaquetaCedo = new Bolsa("B3", TipoHemocomponente.CONCENTRADO_PLAQUETAS, GrupoSanguineo.O_NEG, 250, coleta, h);
         // coletada em 15/07, vence exatamente em 20/07: o pedido desse dia ainda a alcanca
         Bolsa plaquetaNoLimite = new Bolsa("B4", TipoHemocomponente.CONCENTRADO_PLAQUETAS, GrupoSanguineo.O_NEG, 250, LocalDate.of(2026, 7, 15), h);
-        when(bolsaRepository.findAllComHemocentro()).thenReturn(List.of(oNeg, bPos, plaquetaCedo, plaquetaNoLimite));
-        when(requisicaoRepository.findAllComHospitalEItens()).thenReturn(List.of(
+        when(consultaEstoque.todasAsBolsas()).thenReturn(List.of(oNeg, bPos, plaquetaCedo, plaquetaNoLimite));
+        when(consultaRequisicoes.todasAsRequisicoes()).thenReturn(List.of(
                 requisicaoEm(LocalDate.of(2026, 7, 20), TipoHemocomponente.CONCENTRADO_HEMACIAS, GrupoSanguineo.A_POS, 2),
                 requisicaoEm(LocalDate.of(2026, 7, 20), TipoHemocomponente.CONCENTRADO_PLAQUETAS, GrupoSanguineo.A_POS, 1)));
 
@@ -133,9 +133,9 @@ class IndicadorServicoTest {
         for (int i = 0; i < 12; i++) {
             estoque.add(new Bolsa("B" + i, TipoHemocomponente.CONCENTRADO_HEMACIAS, GrupoSanguineo.O_NEG, 450, hoje, h));
         }
-        when(bolsaRepository.findAllComHemocentro()).thenReturn(estoque);
+        when(consultaEstoque.todasAsBolsas()).thenReturn(estoque);
         // 11 bolsas pedidas em 5 dias, concentradas em picos: a variancia supera a media
-        when(requisicaoRepository.findAllComHospitalEItens()).thenReturn(List.of(
+        when(consultaRequisicoes.todasAsRequisicoes()).thenReturn(List.of(
                 requisicaoEm(LocalDate.of(2026, 8, 1), TipoHemocomponente.CONCENTRADO_HEMACIAS, GrupoSanguineo.O_NEG, 4),
                 requisicaoEm(LocalDate.of(2026, 8, 3), TipoHemocomponente.CONCENTRADO_HEMACIAS, GrupoSanguineo.O_NEG, 6),
                 requisicaoEm(LocalDate.of(2026, 8, 5), TipoHemocomponente.CONCENTRADO_HEMACIAS, GrupoSanguineo.O_NEG, 1)));
@@ -175,10 +175,10 @@ class IndicadorServicoTest {
     @DisplayName("Sem data nas requisicoes nao ha serie diaria: o calculo assume variancia = media (Poisson)")
     void deveCairNaPoissonSemDatas() {
         Hemocentro h = hemocentro();
-        when(bolsaRepository.findAllComHemocentro()).thenReturn(List.of(
+        when(consultaEstoque.todasAsBolsas()).thenReturn(List.of(
                 new Bolsa("B1", TipoHemocomponente.CONCENTRADO_HEMACIAS, GrupoSanguineo.AB_NEG, 450, hoje, h),
                 new Bolsa("B2", TipoHemocomponente.CONCENTRADO_HEMACIAS, GrupoSanguineo.AB_NEG, 450, hoje, h)));
-        when(requisicaoRepository.findAllComHospitalEItens()).thenReturn(List.of(
+        when(consultaRequisicoes.todasAsRequisicoes()).thenReturn(List.of(
                 requisicaoEm(null, TipoHemocomponente.CONCENTRADO_HEMACIAS, GrupoSanguineo.AB_NEG, 10)));
 
         DesabastecimentoResponse resultado = indicadorServico.probabilidadeDesabastecimento(hoje);
@@ -196,8 +196,8 @@ class IndicadorServicoTest {
     @Test
     @DisplayName("Sem bolsas nem requisicoes, os indicadores da U2 respondem vazios ou sem risco, nunca com erro")
     void deveResponderSemDadosNaU2() {
-        when(bolsaRepository.findAllComHemocentro()).thenReturn(Collections.emptyList());
-        when(requisicaoRepository.findAllComHospitalEItens()).thenReturn(Collections.emptyList());
+        when(consultaEstoque.todasAsBolsas()).thenReturn(Collections.emptyList());
+        when(consultaRequisicoes.todasAsRequisicoes()).thenReturn(Collections.emptyList());
 
         assertThat(indicadorServico.taxaDescartePorPeriodo(hoje, PeriodoDescarte.SEMANA)).isEmpty();
         assertThat(indicadorServico.taxaDescartePorComponente(hoje))
@@ -225,7 +225,7 @@ class IndicadorServicoTest {
                 new Bolsa("B4", TipoHemocomponente.CONCENTRADO_HEMACIAS, GrupoSanguineo.B_NEG, 450, hoje, h)
         );
 
-        when(bolsaRepository.findAllComHemocentro()).thenReturn(bolsas);
+        when(consultaEstoque.todasAsBolsas()).thenReturn(bolsas);
 
         List<EstoquePorTipoResponse> resultado = indicadorServico.estoquePorTipoSanguineo();
 
@@ -246,7 +246,7 @@ class IndicadorServicoTest {
         Bolsa bVencida = new Bolsa("B1", TipoHemocomponente.CONCENTRADO_PLAQUETAS, GrupoSanguineo.O_POS, 250, hoje.minusDays(10), h);
         Bolsa bValida = new Bolsa("B2", TipoHemocomponente.CONCENTRADO_PLAQUETAS, GrupoSanguineo.O_POS, 250, hoje, h);
 
-        when(bolsaRepository.findAllComHemocentro()).thenReturn(List.of(bVencida, bValida));
+        when(consultaEstoque.todasAsBolsas()).thenReturn(List.of(bVencida, bValida));
 
         List<DescarteComponenteResponse> resultado = indicadorServico.taxaDescartePorComponente(hoje);
 
@@ -268,7 +268,7 @@ class IndicadorServicoTest {
         Bolsa b2 = new Bolsa("B2", TipoHemocomponente.CONCENTRADO_HEMACIAS, GrupoSanguineo.O_POS, 450, hoje.minusDays(10), h); // vence em 32 dias
         Bolsa b3 = new Bolsa("B3", TipoHemocomponente.CONCENTRADO_HEMACIAS, GrupoSanguineo.O_POS, 450, hoje.minusDays(20), h); // vence em 22 dias
 
-        when(bolsaRepository.findAllComHemocentro()).thenReturn(List.of(b1, b2, b3));
+        when(consultaEstoque.todasAsBolsas()).thenReturn(List.of(b1, b2, b3));
 
         ValidadeResponse resultado = indicadorServico.dispersaoValidade(hoje);
 
@@ -290,7 +290,7 @@ class IndicadorServicoTest {
         // Hemacias valem 42 dias -> coletada hoje vence em 42 dias (nao critica)
         Bolsa naoCritica = new Bolsa("B2", TipoHemocomponente.CONCENTRADO_HEMACIAS, GrupoSanguineo.O_POS, 450, hoje, h);
 
-        when(bolsaRepository.findAllComHemocentro()).thenReturn(List.of(critica, naoCritica));
+        when(consultaEstoque.todasAsBolsas()).thenReturn(List.of(critica, naoCritica));
 
         BolsaCriticaResponse resultado = indicadorServico.bolsasProximasDoVencimento(7, hoje);
 
@@ -312,8 +312,8 @@ class IndicadorServicoTest {
         Requisicao req = new Requisicao("req-1", hosp, PrioridadeRequisicao.ROTINA, LocalDateTime.now(), LocalDateTime.now().plusDays(1));
         req.adicionarItem(new ItemRequisicao("item-1", TipoHemocomponente.CONCENTRADO_HEMACIAS, GrupoSanguineo.O_POS, 5)); // demandou 5, tem 2
 
-        when(bolsaRepository.findAllComHemocentro()).thenReturn(List.of(b1, b2));
-        when(requisicaoRepository.findAllComHospitalEItens()).thenReturn(List.of(req));
+        when(consultaEstoque.todasAsBolsas()).thenReturn(List.of(b1, b2));
+        when(consultaRequisicoes.todasAsRequisicoes()).thenReturn(List.of(req));
 
         List<CoberturaResponse> resultado = indicadorServico.coberturaPorTipo(hoje);
 
@@ -330,8 +330,8 @@ class IndicadorServicoTest {
     @Test
     @DisplayName("Deve lidar com casos de borda: listas vazias sem disparar excecao")
     void deveLidarComListasVazias() {
-        when(bolsaRepository.findAllComHemocentro()).thenReturn(Collections.emptyList());
-        when(requisicaoRepository.findAllComHospitalEItens()).thenReturn(Collections.emptyList());
+        when(consultaEstoque.todasAsBolsas()).thenReturn(Collections.emptyList());
+        when(consultaRequisicoes.todasAsRequisicoes()).thenReturn(Collections.emptyList());
 
         ValidadeResponse val = indicadorServico.dispersaoValidade(hoje);
         assertThat(val.n()).isEqualTo(0);
