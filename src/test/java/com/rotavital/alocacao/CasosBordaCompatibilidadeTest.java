@@ -1,12 +1,13 @@
 package com.rotavital.alocacao;
 
-import com.rotavital.compatibilidade.MatrizCompatibilidade;
-import com.rotavital.dominio.Bolsa;
-import com.rotavital.dominio.Endereco;
-import com.rotavital.dominio.Hemocentro;
-import com.rotavital.dominio.enums.GrupoSanguineo;
-import com.rotavital.dominio.enums.StatusBolsa;
-import com.rotavital.dominio.enums.TipoHemocomponente;
+import com.rotavital.estoque.negocio.dominio.SelecaoFefo;
+
+import com.rotavital.compartilhado.negocio.dominio.MatrizCompatibilidade;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
+import com.rotavital.cadastro.negocio.dominio.Endereco;
+import com.rotavital.cadastro.negocio.dominio.Hemocentro;
+import com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo;
+import com.rotavital.estoque.negocio.dominio.StatusBolsa;
 import com.rotavital.estruturas.IndiceEstoque;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -22,15 +23,15 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-import static com.rotavital.dominio.enums.GrupoSanguineo.AB_NEG;
-import static com.rotavital.dominio.enums.GrupoSanguineo.AB_POS;
-import static com.rotavital.dominio.enums.GrupoSanguineo.A_NEG;
-import static com.rotavital.dominio.enums.GrupoSanguineo.A_POS;
-import static com.rotavital.dominio.enums.GrupoSanguineo.B_NEG;
-import static com.rotavital.dominio.enums.GrupoSanguineo.B_POS;
-import static com.rotavital.dominio.enums.GrupoSanguineo.O_NEG;
-import static com.rotavital.dominio.enums.GrupoSanguineo.O_POS;
-import static com.rotavital.dominio.enums.TipoHemocomponente.CONCENTRADO_HEMACIAS;
+import static com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo.AB_NEG;
+import static com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo.AB_POS;
+import static com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo.A_NEG;
+import static com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo.A_POS;
+import static com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo.B_NEG;
+import static com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo.B_POS;
+import static com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo.O_NEG;
+import static com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo.O_POS;
+import static com.rotavital.compartilhado.negocio.dominio.TipoHemocomponente.CONCENTRADO_HEMACIAS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

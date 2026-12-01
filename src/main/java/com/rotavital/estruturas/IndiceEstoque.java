@@ -1,8 +1,8 @@
 package com.rotavital.estruturas;
 
-import com.rotavital.dominio.Bolsa;
-import com.rotavital.dominio.enums.GrupoSanguineo;
-import com.rotavital.dominio.enums.TipoHemocomponente;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
+import com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo;
+import com.rotavital.compartilhado.negocio.dominio.TipoHemocomponente;
 
 import java.util.ArrayList;
 import java.util.HashMap;

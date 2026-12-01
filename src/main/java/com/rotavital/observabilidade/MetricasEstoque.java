@@ -1,8 +1,8 @@
 package com.rotavital.observabilidade;
 
-import com.rotavital.dominio.enums.StatusBolsa;
-import com.rotavital.dominio.enums.TipoHemocomponente;
-import com.rotavital.dominio.repositorio.BolsaRepository;
+import com.rotavital.estoque.negocio.dominio.StatusBolsa;
+import com.rotavital.compartilhado.negocio.dominio.TipoHemocomponente;
+import com.rotavital.estoque.dados.BolsaRepository;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;

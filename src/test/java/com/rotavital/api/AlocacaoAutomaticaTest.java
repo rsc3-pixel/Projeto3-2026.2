@@ -1,17 +1,22 @@
 package com.rotavital.api;
 
-import com.rotavital.api.dto.AtualizarStatusBolsaRequest;
-import com.rotavital.api.dto.BolsaRequest;
-import com.rotavital.api.dto.EnderecoDto;
-import com.rotavital.api.dto.HemocentroRequest;
-import com.rotavital.api.dto.HospitalRequest;
-import com.rotavital.api.dto.ItemRequisicaoRequest;
-import com.rotavital.api.dto.RequisicaoRequest;
-import com.rotavital.dominio.enums.GrupoSanguineo;
-import com.rotavital.dominio.enums.PrioridadeRequisicao;
-import com.rotavital.dominio.enums.StatusBolsa;
-import com.rotavital.dominio.enums.TipoHemocomponente;
-import com.rotavital.aplicacao.IndiceEstoqueServico;
+import com.rotavital.estoque.dados.BolsaRepository;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
+import com.rotavital.expedicao.dados.RotaRepository;
+import com.rotavital.requisicao.dados.RequisicaoRepository;
+
+import com.rotavital.estoque.negocio.aplicacao.AtualizarStatusBolsaRequest;
+import com.rotavital.estoque.negocio.aplicacao.BolsaRequest;
+import com.rotavital.cadastro.negocio.aplicacao.EnderecoDto;
+import com.rotavital.cadastro.negocio.aplicacao.HemocentroRequest;
+import com.rotavital.cadastro.negocio.aplicacao.HospitalRequest;
+import com.rotavital.requisicao.negocio.aplicacao.ItemRequisicaoRequest;
+import com.rotavital.requisicao.negocio.aplicacao.RequisicaoRequest;
+import com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo;
+import com.rotavital.requisicao.negocio.dominio.PrioridadeRequisicao;
+import com.rotavital.estoque.negocio.dominio.StatusBolsa;
+import com.rotavital.compartilhado.negocio.dominio.TipoHemocomponente;
+import com.rotavital.estoque.negocio.aplicacao.IndiceEstoqueServico;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -78,13 +83,13 @@ class AlocacaoAutomaticaTest {
     private IndiceEstoqueServico indiceEstoque;
 
     @Autowired
-    private com.rotavital.dominio.repositorio.BolsaRepository bolsas;
+    private com.rotavital.estoque.dados.BolsaRepository bolsas;
 
     @Autowired
-    private com.rotavital.dominio.repositorio.RequisicaoRepository requisicoes;
+    private com.rotavital.requisicao.dados.RequisicaoRepository requisicoes;
 
     @Autowired
-    private com.rotavital.dominio.repositorio.RotaRepository rotas;
+    private com.rotavital.expedicao.dados.RotaRepository rotas;
 
     private MockMvc mvc;
     private String hemocentroId;
@@ -384,7 +389,7 @@ class AlocacaoAutomaticaTest {
                 .anyMatch(b -> b.getCodigoRastreio().equals(codigoBolsa));
     }
 
-    private com.rotavital.dominio.Bolsa bolsaDoBanco(String codigo) {
+    private com.rotavital.estoque.negocio.dominio.Bolsa bolsaDoBanco(String codigo) {
         return indiceEstoque.buscarExato(GrupoSanguineo.O_NEG,
                         TipoHemocomponente.CONCENTRADO_HEMACIAS).stream()
                 .filter(b -> b.getCodigoRastreio().equals(codigo))

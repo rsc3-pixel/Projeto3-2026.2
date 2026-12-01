@@ -1,7 +1,7 @@
 package com.rotavital.api;
 
-import com.rotavital.api.dto.EnderecoDto;
-import com.rotavital.api.dto.HemocentroRequest;
+import com.rotavital.cadastro.negocio.aplicacao.EnderecoDto;
+import com.rotavital.cadastro.negocio.aplicacao.HemocentroRequest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

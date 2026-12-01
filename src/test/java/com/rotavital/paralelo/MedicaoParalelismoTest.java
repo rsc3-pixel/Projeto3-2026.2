@@ -1,6 +1,6 @@
 package com.rotavital.paralelo;
 
-import com.rotavital.dominio.Bolsa;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;

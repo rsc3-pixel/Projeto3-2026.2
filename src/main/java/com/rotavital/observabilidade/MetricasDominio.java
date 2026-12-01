@@ -1,6 +1,8 @@
 package com.rotavital.observabilidade;
 
-import com.rotavital.dominio.enums.TipoHemocomponente;
+import com.rotavital.roteirizacao.negocio.dominio.ResultadoAlocacao;
+
+import com.rotavital.compartilhado.negocio.dominio.TipoHemocomponente;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;

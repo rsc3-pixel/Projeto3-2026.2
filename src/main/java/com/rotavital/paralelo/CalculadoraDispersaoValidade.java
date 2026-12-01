@@ -1,6 +1,6 @@
 package com.rotavital.paralelo;
 
-import com.rotavital.dominio.Bolsa;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;

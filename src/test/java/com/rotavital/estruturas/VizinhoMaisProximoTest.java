@@ -1,9 +1,9 @@
 package com.rotavital.estruturas;
 
-import com.rotavital.dominio.enums.TipoUnidade;
+import com.rotavital.cadastro.negocio.dominio.TipoUnidade;
 
-import com.rotavital.rede.CarregadorMalha;
-import com.rotavital.rede.UnidadeRede;
+import com.rotavital.roteirizacao.negocio.dominio.CarregadorMalha;
+import com.rotavital.roteirizacao.negocio.dominio.UnidadeRede;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

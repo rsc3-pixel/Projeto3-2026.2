@@ -14,12 +14,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import com.rotavital.api.dto.BolsaRequest;
-import com.rotavital.dominio.enums.GrupoSanguineo;
-import com.rotavital.dominio.enums.TipoHemocomponente;
-import com.rotavital.dominio.repositorio.BolsaRepository;
-import com.rotavital.aplicacao.IngestaoConcorrenteServico;
-import com.rotavital.aplicacao.IngestaoConcorrenteServico.ResultadoIngestao;
+import com.rotavital.estoque.negocio.aplicacao.BolsaRequest;
+import com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo;
+import com.rotavital.compartilhado.negocio.dominio.TipoHemocomponente;
+import com.rotavital.estoque.dados.BolsaRepository;
+import com.rotavital.estoque.negocio.aplicacao.IngestaoConcorrenteServico;
+import com.rotavital.estoque.negocio.aplicacao.IngestaoConcorrenteServico.ResultadoIngestao;
 
 /**
  * Entrada concorrente de bolsas no estoque (PI3-30).

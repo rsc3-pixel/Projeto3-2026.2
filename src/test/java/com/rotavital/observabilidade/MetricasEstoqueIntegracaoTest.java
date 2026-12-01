@@ -1,12 +1,12 @@
 package com.rotavital.observabilidade;
 
-import com.rotavital.dominio.Bolsa;
-import com.rotavital.dominio.Endereco;
-import com.rotavital.dominio.Hemocentro;
-import com.rotavital.dominio.enums.GrupoSanguineo;
-import com.rotavital.dominio.enums.TipoHemocomponente;
-import com.rotavital.dominio.repositorio.BolsaRepository;
-import com.rotavital.dominio.repositorio.HemocentroRepository;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
+import com.rotavital.cadastro.negocio.dominio.Endereco;
+import com.rotavital.cadastro.negocio.dominio.Hemocentro;
+import com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo;
+import com.rotavital.compartilhado.negocio.dominio.TipoHemocomponente;
+import com.rotavital.estoque.dados.BolsaRepository;
+import com.rotavital.cadastro.dados.HemocentroRepository;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

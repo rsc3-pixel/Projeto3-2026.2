@@ -1,5 +1,7 @@
 package com.rotavital.api;
 
+import com.rotavital.observabilidade.DemonstracaoObservabilidadeController;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
