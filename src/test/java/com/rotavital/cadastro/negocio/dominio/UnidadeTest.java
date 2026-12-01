@@ -67,4 +67,14 @@ class UnidadeTest {
 
         assertThat(a).isEqualTo(b).hasSameHashCodeAs(b);
     }
+
+    @Test
+    @DisplayName("Dado uma unidade, então é igual a ela mesma e diferente de outro tipo de objeto ou de outro id")
+    void identidadeCasosDeBorda() {
+        Local imip = new Hospital("HC05", "IMIP", "1", RECIFE, "0000005");
+
+        assertThat(imip).isEqualTo(imip);
+        assertThat(imip).isNotEqualTo("HC05");
+        assertThat(imip).isNotEqualTo(new Hospital("HC06", "IMIP", "1", RECIFE, "0000005"));
+    }
 }
