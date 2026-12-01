@@ -17,16 +17,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import com.rotavital.api.dto.AlocacaoRequest;
-import com.rotavital.api.dto.ItemRequisicaoRequest;
-import com.rotavital.api.dto.RequisicaoRequest;
-import com.rotavital.api.dto.RequisicaoResponse;
-import com.rotavital.dominio.Bolsa;
-import com.rotavital.dominio.enums.PrioridadeRequisicao;
-import com.rotavital.dominio.enums.StatusBolsa;
-import com.rotavital.dominio.repositorio.BolsaRepository;
-import com.rotavital.aplicacao.AlocacaoComRepeticao;
-import com.rotavital.aplicacao.RequisicaoServico;
+import com.rotavital.requisicao.negocio.aplicacao.AlocacaoRequest;
+import com.rotavital.requisicao.negocio.aplicacao.ItemRequisicaoRequest;
+import com.rotavital.requisicao.negocio.aplicacao.RequisicaoRequest;
+import com.rotavital.requisicao.negocio.aplicacao.RequisicaoResponse;
+import com.rotavital.estoque.negocio.dominio.Bolsa;
+import com.rotavital.requisicao.negocio.dominio.PrioridadeRequisicao;
+import com.rotavital.estoque.negocio.dominio.StatusBolsa;
+import com.rotavital.estoque.dados.BolsaRepository;
+import com.rotavital.requisicao.negocio.aplicacao.AlocacaoComRepeticao;
+import com.rotavital.requisicao.negocio.aplicacao.RequisicaoServico;
 
 /**
  * Prova que a contagem de um item nao se perde sob alocacoes simultaneas

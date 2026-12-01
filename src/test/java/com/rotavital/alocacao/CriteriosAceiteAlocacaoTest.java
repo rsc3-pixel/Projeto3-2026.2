@@ -1,10 +1,14 @@
 package com.rotavital.alocacao;
 
-import com.rotavital.dominio.Bolsa;
-import com.rotavital.dominio.Endereco;
-import com.rotavital.dominio.Hemocentro;
-import com.rotavital.dominio.enums.GrupoSanguineo;
-import com.rotavital.dominio.enums.TipoHemocomponente;
+import com.rotavital.roteirizacao.negocio.dominio.MotivoFalhaAlocacao;
+import com.rotavital.roteirizacao.negocio.dominio.ResultadoAlocacao;
+import com.rotavital.roteirizacao.negocio.dominio.ServicoAlocacaoRota;
+
+import com.rotavital.estoque.negocio.dominio.Bolsa;
+import com.rotavital.cadastro.negocio.dominio.Endereco;
+import com.rotavital.cadastro.negocio.dominio.Hemocentro;
+import com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo;
+import com.rotavital.compartilhado.negocio.dominio.TipoHemocomponente;
 import com.rotavital.estruturas.Grafo;
 import org.junit.jupiter.api.Test;
 

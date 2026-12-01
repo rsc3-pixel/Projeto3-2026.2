@@ -17,9 +17,9 @@ demonstra a técnica — a ordenação acontece dentro da biblioteca padrão.
 A estrutura não é um exercício isolado. Ela é o ponto onde o RotaVital decide **qual bolsa
 sai primeiro**, e tem dois consumidores em produção:
 
-- [`SelecaoFefo`](../src/main/java/com/rotavital/alocacao/SelecaoFefo.java), que monta a fila
+- [`SelecaoFefo`](../src/main/java/com/rotavital/estoque/negocio/dominio/SelecaoFefo.java), que monta a fila
   com as candidatas alocáveis e lê o topo;
-- [`ServicoAlocacaoRota`](../src/main/java/com/rotavital/alocacao/ServicoAlocacaoRota.java),
+- [`ServicoAlocacaoRota`](../src/main/java/com/rotavital/roteirizacao/negocio/dominio/ServicoAlocacaoRota.java),
   que faz o mesmo depois de filtrar por alcance na malha.
 
 FEFO existe para reduzir descarte por vencimento: consumindo primeiro o que vence antes,
@@ -370,7 +370,7 @@ exigiria varrer a árvore inteira. É um ganho que veio junto com a técnica.
 ### 5.3 A borda: a bolsa que vence hoje ainda vale
 
 Quem decide o vencimento é
-[`Bolsa.estaVencida`](../src/main/java/com/rotavital/dominio/Bolsa.java):
+[`Bolsa.estaVencida`](../src/main/java/com/rotavital/estoque/negocio/dominio/Bolsa.java):
 
 ```java
 return dataReferencia.isAfter(dataValidade);

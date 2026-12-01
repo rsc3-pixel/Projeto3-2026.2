@@ -1,6 +1,6 @@
 package com.rotavital.observabilidade;
 
-import com.rotavital.dominio.enums.TipoHemocomponente;
+import com.rotavital.compartilhado.negocio.dominio.TipoHemocomponente;
 import com.rotavital.observabilidade.MetricasDominio.ModoAlocacao;
 import com.rotavital.observabilidade.MetricasDominio.ResultadoAlocacao;
 import io.micrometer.core.instrument.Timer;

@@ -17,6 +17,7 @@ Unidade 2 · as seções que o enunciado pede:
 | [Uso de IA](#uso-de-ia) | ferramenta, uso e verificação |
 | [Evidências](#evidências) | execuções, container e apresentação |
 | [Entrega 04 · POO](#entrega-04--poo-módulo-ii) | histórias novas, testes, tracker e apresentação final |
+| [Arquitetura](#arquitetura) | **U2 Parte 3:** contextos, camadas, agregados, interfaces entre contextos, testes e uso de IA |
 
 **Aplicação no ar:** <https://rsc3-rotavital.duckdns.org>
 
@@ -78,12 +79,94 @@ nuvem; arquitetura de redes e telemetria; trabalho em equipe.
 | Banco de dados | H2 em memória (desenvolvimento) · PostgreSQL 17 em container (`compose.yaml`) |
 | Front-end (SPA) | Angular 22.2 · Node.js 24 · TypeScript 6 |
 | Front-end (legado) | HTML/CSS/JS estático (`src/main/resources/static/painel.html`) |
-| Testes | JUnit 5 · Vitest (front) |
+| Testes | JUnit 5 · Cucumber (BDD) · JaCoCo · Vitest (front) |
 | Integração contínua | GitHub Actions |
 | Análise de dados | Python 3 (biblioteca padrão) |
 | Prototipação | Figma |
 | Diagramas | draw.io |
 | Controle de versão | Git / GitHub |
+
+## Arquitetura
+
+Trabalho U2 de Infraestrutura de Software · Parte 2 (planejamento) e Parte 3 (código). O plano completo, com subdomínios, mapa de contextos, ADRs, cenários e orçamento, está em [docs/arquitetura/](docs/arquitetura/).
+
+### Bounded contexts e camadas
+
+O código está organizado **primeiro por bounded context e depois por camada**, seguindo a árvore da Parte 2. Cada contexto tem as três camadas lógicas:
+
+| Camada | Pacote | O que fica nela |
+|---|---|---|
+| Apresentação | `<contexto>/apresentacao` | controllers REST e telas Thymeleaf |
+| Negócio | `<contexto>/negocio/aplicacao` | casos de uso (serviços transacionais), DTOs e as interfaces públicas do contexto |
+| | `<contexto>/negocio/dominio` | entidades ricas, objetos de valor e invariantes |
+| Dados | `<contexto>/dados` | repositórios Spring Data |
+
+A dependência só desce: apresentação usa negócio, negócio usa dados. O modelo de domínio não importa controller, repositório nem classes do framework web.
+
+| Contexto | Responsabilidade | Agregado / raiz |
+|---|---|---|
+| [cadastro](src/main/java/com/rotavital/cadastro) | hemocentros e hospitais, com CNPJ, CNES e endereço | `Hemocentro`, `Hospital` (base `Local`) |
+| [estoque](src/main/java/com/rotavital/estoque) | cada bolsa, o seu ciclo de vida e a seleção FEFO | [`Bolsa`](src/main/java/com/rotavital/estoque/negocio/dominio/Bolsa.java), com o objeto de valor [`Validade`](src/main/java/com/rotavital/estoque/negocio/dominio/Validade.java) |
+| [requisicao](src/main/java/com/rotavital/requisicao) | **core:** o pedido do hospital e a alocação de bolsas compatíveis | [`Requisicao`](src/main/java/com/rotavital/requisicao/negocio/dominio/Requisicao.java) ⊃ `ItemRequisicao` ⊃ `Alocacao`, com o objeto de valor [`Quantidade`](src/main/java/com/rotavital/requisicao/negocio/dominio/Quantidade.java) |
+| [expedicao](src/main/java/com/rotavital/expedicao) | **core:** a rota, o embarque, a viagem e a cadeia fria | [`Rota`](src/main/java/com/rotavital/expedicao/negocio/dominio/Rota.java), `LeituraTemperatura` |
+| [roteirizacao](src/main/java/com/rotavital/roteirizacao) | caminho e tempo na malha de unidades | (sem estado persistido) |
+| [indicadores](src/main/java/com/rotavital/indicadores) | visão gerencial, só leitura | (lê pelos outros contextos) |
+| [compartilhado](src/main/java/com/rotavital/compartilhado) | núcleo comum: grupo sanguíneo, hemocomponente, matriz de compatibilidade, exceções e o tratamento de erros HTTP | |
+
+Fora dos contextos ficam bibliotecas e infraestrutura técnica: `estruturas` (estruturas de dados de AED), `paralelo` (benchmark de SO), `observabilidade` (métricas) e `infraestrutura` (carga inicial e OpenAPI).
+
+### Como os contextos conversam
+
+Nenhum contexto lê a tabela de outro. Quando um precisa de algo, usa a **interface pública** do dono do dado:
+
+| Interface pública | Publicada por | Implementada por | Para quê |
+|---|---|---|---|
+| `VinculoComUnidade` | Cadastro | Estoque, Requisição, Expedição | saber se uma unidade tem bolsas, pedidos ou rotas antes de removê-la |
+| `UsoDeBolsa` | Estoque | Requisição | saber se uma bolsa está alocada antes de removê-la |
+| `ConsultaEstoque` | Estoque | Estoque | Indicadores lê as bolsas |
+| `ConsultaRequisicoes` | Requisição | Requisição | Indicadores lê as requisições |
+| `BolsaServico`, `HemocentroServico`, `HospitalServico` | Estoque, Cadastro | | Requisição e Expedição buscam a bolsa; Roteirização lê as unidades |
+
+Há também um **evento de domínio entre contextos**: quando o Estoque descarta uma bolsa, publica `BolsaDescartada` (só o código de rastreio); a Requisição escuta e retira a bolsa do pedido, que volta a ter falta. O ouvinte é síncrono, então descarte e retirada acontecem na mesma transação. Especificação: [specs/requisicao/bolsa-descartada/spec.md](specs/requisicao/bolsa-descartada/spec.md).
+
+As duas primeiras interfaces invertem a dependência: o contexto que pergunta publica a interface e quem tem o dado responde. Assim não há ciclo (o estoque depende do cadastro para achar o hemocentro da bolsa; se o cadastro chamasse o serviço de estoque, cada um dependeria do outro).
+
+### Diferenças em relação ao plano da Parte 2
+
+| Diferença | Por quê |
+|---|---|
+| Os DTOs ficam em `negocio/aplicacao`, e não na apresentação | os serviços recebem e devolvem esses DTOs; na apresentação, o negócio importaria a camada de cima |
+| Roteirização e Indicadores não têm a camada `dados` | não guardam nada: um calcula em memória, o outro lê pelas interfaces públicas |
+| As entidades ainda carregam anotações JPA e se referenciam entre contextos (`Bolsa` → `Hemocentro`, `Rota` → `Bolsa`) | decisão registrada no [ADR 0002](docs/arquitetura/adr/0002-jpa-no-dominio.md). A regra "nenhum contexto acessa a tabela de outro" vale para os repositórios, e ela está cumprida |
+| `CargaInicial` e `MetricasEstoque` usam repositórios de vários contextos | são infraestrutura (dados de demonstração e métricas), não bounded contexts |
+
+### Testes
+
+```bash
+./mvnw test                                                            # tudo: unitários, Cucumber, integração e a trava de cobertura
+./mvnw test -Dtest='**/negocio/dominio/*Test' -Djacoco.skip=true       # só o domínio: 132 testes, sem banco e sem Spring
+./mvnw test -Dtest=CucumberTest -Djacoco.skip=true                     # só o BDD: os cenários Gherkin
+```
+
+| Nível | Onde | O que prova |
+|---|---|---|
+| Unitário do domínio | `src/test/java/com/rotavital/*/negocio/dominio` | agregados e objetos de valor protegendo as invariantes, sem Spring |
+| BDD (Cucumber) | [alocacao-compativel.feature](src/test/resources/features/requisicao/alocacao-compativel.feature) e `requisicao/bdd` | a história âncora da Parte 2 (alocar bolsa compatível) executando pelo agregado |
+| Integração e aceitação | `api/`, `aceitacao/`, `concorrencia/` | a API real, o fluxo ponta a ponta e a concorrência |
+
+**SDD:** a funcionalidade da bolsa descartada foi feita guiada por especificação: o commit `spec(requisicao): ...` entra antes do código, e cada tarefa da spec virou um commit (teste vermelho, verde, evento, passos do Cucumber).
+
+O CI roda tudo a cada push; um teste vermelho, inclusive um cenário do Cucumber, reprova o job de testes e impede o deploy. O JaCoCo trava a cobertura total (85% de linhas, 75% de ramos) e a de cada pacote de domínio. Ciclo TDD no histórico, com a esteira barrando o vermelho: commits `test(estoque): Validade ... vermelho`, `feat(estoque): ... verde` e `refactor(estoque): ...` do PR #118.
+
+### Uso de IA nas Partes 2 e 3
+
+Conforme a PO-CESAR-021 (categoria Condicionado).
+
+| Ferramenta | Finalidade | Como foi validado |
+|---|---|---|
+| Claude Code (Anthropic) | diagnóstico do código (regras duplicadas, entidades anêmicas, acessos entre contextos), proposta e execução da reorganização por contexto, objetos de valor, cenários Cucumber e redação desta seção e de `docs/arquitetura/` | suíte completa a cada passo (596 testes, 0 falhas); prova de que o Cucumber, a trava de cobertura e o teste do evento reprovam quando devem; CI verde até o deploy e teste de fumaça; revisão do squad antes da entrega |
+
+Foram usados apenas os dados sintéticos do Rota Vital. Nenhum preço do orçamento veio de IA: todos foram consultados nas páginas oficiais do provedor.
 
 ## Desafio de Infraestrutura de Software — Container, TDD e Deploy
 

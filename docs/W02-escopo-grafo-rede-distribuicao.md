@@ -26,8 +26,8 @@ Cada unidade física da operação é representada por exatamente um vértice. A
 
 **Implementação no código (W04–W08):**
 - A classe de estrutura [`Grafo<T>`](../src/main/java/com/rotavital/estruturas/Grafo.java) é genérica sobre o tipo do vértice `T`.
-- Na aplicação real e no carregador da malha ([`CarregadorMalha`](../src/main/java/com/rotavital/rede/CarregadorMalha.java)), o vértice é instanciado como `String`, utilizando o código identificador da unidade (ex.: `"HC01"`, `"HC06"`, `"HC12"`).
-- No modelo de domínio JPA, as unidades correspondem às entidades [`Hemocentro`](../src/main/java/com/rotavital/dominio/Hemocentro.java) e [`Hospital`](../src/main/java/com/rotavital/dominio/Hospital.java) (subclasses de [`Local`](../src/main/java/com/rotavital/dominio/Local.java)), e no pacote de rede à classe [`UnidadeRede`](../src/main/java/com/rotavital/rede/UnidadeRede.java).
+- Na aplicação real e no carregador da malha ([`CarregadorMalha`](../src/main/java/com/rotavital/roteirizacao/negocio/dominio/CarregadorMalha.java)), o vértice é instanciado como `String`, utilizando o código identificador da unidade (ex.: `"HC01"`, `"HC06"`, `"HC12"`).
+- No modelo de domínio JPA, as unidades correspondem às entidades [`Hemocentro`](../src/main/java/com/rotavital/cadastro/negocio/dominio/Hemocentro.java) e [`Hospital`](../src/main/java/com/rotavital/cadastro/negocio/dominio/Hospital.java) (subclasses de [`Local`](../src/main/java/com/rotavital/cadastro/negocio/dominio/Local.java)), e no pacote de rede à classe [`UnidadeRede`](../src/main/java/com/rotavital/roteirizacao/negocio/dominio/UnidadeRede.java).
 - Operações de vértice implementadas: `inserirVertice(T vertice)`, `contemVertice(T vertice)`, `listarVertices()` e `quantidadeVertices()`.
 
 ### 2. Aresta
@@ -56,7 +56,7 @@ Justificativa:
 **Implementação no código (W04–W08):**
 - Implementado como `double pesoMinutos` em [`Grafo.java`](../src/main/java/com/rotavital/estruturas/Grafo.java).
 - **Validação de invariante:** O método `inserirAresta` lança `IllegalArgumentException("Peso nao pode ser negativo: " + pesoMinutos)` se o peso for menor que zero. Essa garantia formal impede pesos negativos, pré-condição indispensável para a corretude do algoritmo de Dijkstra.
-- Na malha viária real ([`CarregadorMalha.java`](../src/main/java/com/rotavital/rede/CarregadorMalha.java) e [`PremissasMalha.java`](../src/main/java/com/rotavital/rede/PremissasMalha.java)), os tempos são calculados através da distância geográfica (fórmula de Haversine) convertida com velocidade operacional média de 40 km/h para veículos de transporte de sangue, refletindo com precisão o tráfego urbano/metropolitano.
+- Na malha viária real ([`CarregadorMalha.java`](../src/main/java/com/rotavital/roteirizacao/negocio/dominio/CarregadorMalha.java) e [`PremissasMalha.java`](../src/main/java/com/rotavital/roteirizacao/negocio/dominio/PremissasMalha.java)), os tempos são calculados através da distância geográfica (fórmula de Haversine) convertida com velocidade operacional média de 40 km/h para veículos de transporte de sangue, refletindo com precisão o tráfego urbano/metropolitano.
 
 ### 4. Grafo dirigido ou não dirigido
 
@@ -152,7 +152,7 @@ O caminho de menor custo passa por Hospital A e Hospital B mesmo parecendo um de
 
 ## Dependências
 
-- **PI3-12** — representação da unidade da rede (concluído em [`Local`](../src/main/java/com/rotavital/dominio/Local.java), [`Hemocentro`](../src/main/java/com/rotavital/dominio/Hemocentro.java), [`Hospital`](../src/main/java/com/rotavital/dominio/Hospital.java)).
+- **PI3-12** — representação da unidade da rede (concluído em [`Local`](../src/main/java/com/rotavital/cadastro/negocio/dominio/Local.java), [`Hemocentro`](../src/main/java/com/rotavital/cadastro/negocio/dominio/Hemocentro.java), [`Hospital`](../src/main/java/com/rotavital/cadastro/negocio/dominio/Hospital.java)).
 
 ## Fora de escopo na W02 vs. Situação Atual
 
@@ -162,7 +162,7 @@ O caminho de menor custo passa por Hospital A e Hospital B mesmo parecendo um de
 
 ## Da modelagem à execução (PI3-57 a PI3-61)
 
-As decisões acima foram implementadas e integradas: o [`ServicoAlocacaoRota`](../src/main/java/com/rotavital/alocacao/ServicoAlocacaoRota.java) (pacote `com.rotavital.alocacao`) transforma uma requisição em bolsa + rota em uma única chamada — levanta as candidatas por unidade, roda o Dijkstra a partir da solicitante, descarta as inalcançáveis, escolhe por FEFO e devolve a bolsa com o caminho e o tempo total (PI3-58). Esta seção registra as regras que completam a modelagem.
+As decisões acima foram implementadas e integradas: o [`ServicoAlocacaoRota`](../src/main/java/com/rotavital/roteirizacao/negocio/dominio/ServicoAlocacaoRota.java) (pacote `com.rotavital.alocacao`) transforma uma requisição em bolsa + rota em uma única chamada — levanta as candidatas por unidade, roda o Dijkstra a partir da solicitante, descarta as inalcançáveis, escolhe por FEFO e devolve a bolsa com o caminho e o tempo total (PI3-58). Esta seção registra as regras que completam a modelagem.
 
 ### Regra de desempate
 
@@ -175,7 +175,7 @@ A regra FEFO vive em um único lugar — a [`FilaPrioridadeFefo`](../src/main/ja
 
 ### Motivos de falha (PI3-57)
 
-Quando não há bolsa para entregar, a resposta carrega um motivo distinguível ([`MotivoFalhaAlocacao`](../src/main/java/com/rotavital/alocacao/MotivoFalhaAlocacao.java)) em vez de exceção. Os motivos são avaliados nesta ordem, e vale o primeiro que ocorrer:
+Quando não há bolsa para entregar, a resposta carrega um motivo distinguível ([`MotivoFalhaAlocacao`](../src/main/java/com/rotavital/roteirizacao/negocio/dominio/MotivoFalhaAlocacao.java)) em vez de exceção. Os motivos são avaliados nesta ordem, e vale o primeiro que ocorrer:
 
 | Motivo | Significado |
 |---|---|

@@ -101,11 +101,11 @@ A versao em C++ roda o Dijkstra uma so vez por volta, mas devolve apenas a ordem
 
 ### Java: O(1)
 
-Duas tabelas, hemacias e plasma, em `EnumMap<GrupoSanguineo, EnumSet<GrupoSanguineo>>` ([MatrizCompatibilidade.java:50](../src/main/java/com/rotavital/compatibilidade/MatrizCompatibilidade.java#L50)). `EnumSet` guarda o conjunto como um vetor de bits indexado pela ordem da constante.
+Duas tabelas, hemacias e plasma, em `EnumMap<GrupoSanguineo, EnumSet<GrupoSanguineo>>` ([MatrizCompatibilidade.java:50](../src/main/java/com/rotavital/compartilhado/negocio/dominio/MatrizCompatibilidade.java#L50)). `EnumSet` guarda o conjunto como um vetor de bits indexado pela ordem da constante.
 
 | Operacao | Complexidade | Justificativa |
 |---|---:|---|
-| `compativel(doador, receptor, tipo)` | O(1) | acesso direto a linha do receptor e teste de um bit, [linha 117](../src/main/java/com/rotavital/compatibilidade/MatrizCompatibilidade.java#L117) |
+| `compativel(doador, receptor, tipo)` | O(1) | acesso direto a linha do receptor e teste de um bit, [linha 117](../src/main/java/com/rotavital/compartilhado/negocio/dominio/MatrizCompatibilidade.java#L117) |
 | `doadoresPara(receptor, tipo)` | O(G) = O(1) | copia de um conjunto de no maximo 8 grupos |
 | Espaco | O(G²) = O(1) | 2 tabelas de 8 x 8 bits |
 

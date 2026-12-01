@@ -1,15 +1,15 @@
 package com.rotavital.api;
 
-import com.rotavital.api.dto.AlocacaoRequest;
-import com.rotavital.api.dto.BolsaRequest;
-import com.rotavital.api.dto.EnderecoDto;
-import com.rotavital.api.dto.HemocentroRequest;
-import com.rotavital.api.dto.HospitalRequest;
-import com.rotavital.api.dto.ItemRequisicaoRequest;
-import com.rotavital.api.dto.RequisicaoRequest;
-import com.rotavital.dominio.enums.GrupoSanguineo;
-import com.rotavital.dominio.enums.PrioridadeRequisicao;
-import com.rotavital.dominio.enums.TipoHemocomponente;
+import com.rotavital.requisicao.negocio.aplicacao.AlocacaoRequest;
+import com.rotavital.estoque.negocio.aplicacao.BolsaRequest;
+import com.rotavital.cadastro.negocio.aplicacao.EnderecoDto;
+import com.rotavital.cadastro.negocio.aplicacao.HemocentroRequest;
+import com.rotavital.cadastro.negocio.aplicacao.HospitalRequest;
+import com.rotavital.requisicao.negocio.aplicacao.ItemRequisicaoRequest;
+import com.rotavital.requisicao.negocio.aplicacao.RequisicaoRequest;
+import com.rotavital.compartilhado.negocio.dominio.GrupoSanguineo;
+import com.rotavital.requisicao.negocio.dominio.PrioridadeRequisicao;
+import com.rotavital.compartilhado.negocio.dominio.TipoHemocomponente;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

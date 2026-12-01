@@ -99,7 +99,7 @@ O contrato do `calcularDistancias` — devolver mapa vazio para origem inexisten
 
 **Inalcançável é resultado, não exceção.** Ponto sem caminho é situação normal da operação. Lançar descartaria o roteiro parcial já calculado, que é justamente a informação útil: saber que seis das oito entregas são viáveis vale mais que um erro mudo. O projeto já tomara essa decisão em `ResultadoRota.semCaminho()` e em `MotivoFalhaAlocacao`.
 
-**Bordas.** Lista vazia, origem fora do grafo, ponto de entrega fora do grafo, ponto repetido, origem dentro da lista e elemento nulo na lista produzem **resultado tratado**. Apenas origem nula, lista nula e grafo nulo lançam `IllegalArgumentException`, por serem erro de programa de quem chamou. A assimetria entre "nulo dentro da lista" e "nulo como argumento" segue o [`ServicoAlocacaoRota`](../src/main/java/com/rotavital/alocacao/ServicoAlocacaoRota.java), que descarta bolsa nula no estoque mas lança para chave ou lista nulas.
+**Bordas.** Lista vazia, origem fora do grafo, ponto de entrega fora do grafo, ponto repetido, origem dentro da lista e elemento nulo na lista produzem **resultado tratado**. Apenas origem nula, lista nula e grafo nulo lançam `IllegalArgumentException`, por serem erro de programa de quem chamou. A assimetria entre "nulo dentro da lista" e "nulo como argumento" segue o [`ServicoAlocacaoRota`](../src/main/java/com/rotavital/roteirizacao/negocio/dominio/ServicoAlocacaoRota.java), que descarta bolsa nula no estoque mas lança para chave ou lista nulas.
 
 **Desacoplamento.** `VizinhoMaisProximo` e `ResultadoRoteiro` importam somente `java.util`. Continuam genéricos em `T`: a malha entra apenas nos testes, que são o consumidor.
 
