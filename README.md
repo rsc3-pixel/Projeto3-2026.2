@@ -127,7 +127,9 @@ Nenhum contexto lê a tabela de outro. Quando um precisa de algo, usa a **interf
 | `ConsultaRequisicoes` | Requisição | Requisição | Indicadores lê as requisições |
 | `BolsaServico`, `HemocentroServico`, `HospitalServico` | Estoque, Cadastro | | Requisição e Expedição buscam a bolsa; Roteirização lê as unidades |
 
-As duas primeiras invertem a dependência: o contexto que pergunta publica a interface e quem tem o dado responde. Assim não há ciclo (o estoque depende do cadastro para achar o hemocentro da bolsa; se o cadastro chamasse o serviço de estoque, cada um dependeria do outro).
+Há também um **evento de domínio entre contextos**: quando o Estoque descarta uma bolsa, publica `BolsaDescartada` (só o código de rastreio); a Requisição escuta e retira a bolsa do pedido, que volta a ter falta. O ouvinte é síncrono, então descarte e retirada acontecem na mesma transação. Especificação: [specs/requisicao/bolsa-descartada/spec.md](specs/requisicao/bolsa-descartada/spec.md).
+
+As duas primeiras interfaces invertem a dependência: o contexto que pergunta publica a interface e quem tem o dado responde. Assim não há ciclo (o estoque depende do cadastro para achar o hemocentro da bolsa; se o cadastro chamasse o serviço de estoque, cada um dependeria do outro).
 
 ### Diferenças em relação ao plano da Parte 2
 
@@ -152,6 +154,8 @@ As duas primeiras invertem a dependência: o contexto que pergunta publica a int
 | BDD (Cucumber) | [alocacao-compativel.feature](src/test/resources/features/requisicao/alocacao-compativel.feature) e `requisicao/bdd` | a história âncora da Parte 2 (alocar bolsa compatível) executando pelo agregado |
 | Integração e aceitação | `api/`, `aceitacao/`, `concorrencia/` | a API real, o fluxo ponta a ponta e a concorrência |
 
+**SDD:** a funcionalidade da bolsa descartada foi feita guiada por especificação: o commit `spec(requisicao): ...` entra antes do código, e cada tarefa da spec virou um commit (teste vermelho, verde, evento, passos do Cucumber).
+
 O CI roda tudo a cada push; um teste vermelho, inclusive um cenário do Cucumber, reprova o job de testes e impede o deploy. O JaCoCo trava a cobertura total (85% de linhas, 75% de ramos) e a de cada pacote de domínio. Ciclo TDD no histórico, com a esteira barrando o vermelho: commits `test(estoque): Validade ... vermelho`, `feat(estoque): ... verde` e `refactor(estoque): ...` do PR #118.
 
 ### Uso de IA nas Partes 2 e 3
@@ -160,7 +164,7 @@ Conforme a PO-CESAR-021 (categoria Condicionado).
 
 | Ferramenta | Finalidade | Como foi validado |
 |---|---|---|
-| Claude Code (Anthropic) | diagnóstico do código (regras duplicadas, entidades anêmicas, acessos entre contextos), proposta e execução da reorganização por contexto, objetos de valor, cenários Cucumber e redação desta seção e de `docs/arquitetura/` | suíte completa a cada passo (589 testes, 0 falhas); prova de que o Cucumber e a trava de cobertura reprovam quando devem; CI verde até o deploy e teste de fumaça; revisão do squad antes da entrega |
+| Claude Code (Anthropic) | diagnóstico do código (regras duplicadas, entidades anêmicas, acessos entre contextos), proposta e execução da reorganização por contexto, objetos de valor, cenários Cucumber e redação desta seção e de `docs/arquitetura/` | suíte completa a cada passo (596 testes, 0 falhas); prova de que o Cucumber, a trava de cobertura e o teste do evento reprovam quando devem; CI verde até o deploy e teste de fumaça; revisão do squad antes da entrega |
 
 Foram usados apenas os dados sintéticos do Rota Vital. Nenhum preço do orçamento veio de IA: todos foram consultados nas páginas oficiais do provedor.
 
