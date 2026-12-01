@@ -53,7 +53,7 @@ Evento em memória (`ApplicationEventPublisher` e `@EventListener`), síncrono, 
 ## Tarefas
 
 - [x] Especificação e cenário Gherkin (este commit; o cenário fica vermelho até a implementação)
-- [ ] Teste unitário do agregado: a Requisição retira a bolsa descartada e recalcula o status (vermelho)
-- [ ] `Requisicao.retirarBolsaDescartada` (verde)
-- [ ] Evento `BolsaDescartada` publicado pelo Estoque e consumido pela Requisição, com teste de integração
-- [ ] Passos do Cucumber para o cenário novo
+- [x] Teste unitário do agregado: a Requisição retira a bolsa descartada e recalcula o status (vermelho)
+- [x] `Requisicao.retirarBolsaDescartada` (verde)
+- [x] Evento `BolsaDescartada` publicado pelo Estoque e consumido pela Requisição, com teste de integração
+- [x] Passos do Cucumber para o cenário novo

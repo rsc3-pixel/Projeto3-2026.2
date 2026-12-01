@@ -82,6 +82,29 @@ public class AlocacaoCompativelSteps {
         }
     }
 
+    @Given("^que a técnica alocou a bolsa \"([^\"]+)\" ao item$")
+    public void jaAlocou(String codigo) {
+        requisicao.alocar(itemId, bolsas.get(codigo), AGORA);
+    }
+
+    /**
+     * Spec bolsa-descartada. Aqui o passo faz no domínio o que o ouvinte
+     * RetiraBolsaDescartadaDoPedido faz na aplicação: o Estoque descarta e a
+     * Requisição retira. A ligação pelo evento tem teste próprio com Spring
+     * (BolsaDescartadaEventoTest).
+     */
+    @When("^o hemocentro descartar a bolsa \"([^\"]+)\"$")
+    public void descartar(String codigo) {
+        bolsas.get(codigo).descartar();
+        requisicao.retirarBolsaDescartada(codigo);
+    }
+
+    @Then("^o item não tem mais a bolsa \"([^\"]+)\" alocada$")
+    public void semABolsa(String codigo) {
+        assertThat(requisicao.item(itemId).getAlocacoes())
+                .noneMatch(a -> a.getBolsa().getCodigoRastreio().equals(codigo));
+    }
+
     @When("^a técnica alocar a bolsa \"([^\"]+)\" ao item$")
     public void alocar(String codigo) {
         try {
