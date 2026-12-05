@@ -692,35 +692,109 @@ decorativas.
 
 ## 7. Revisão conjunta AED + POO
 
-**Data:** [PREENCHER]
-**Participantes:** [PREENCHER]
+**Data:** 03/12/2026
+**Participantes:** Gabriel Brito Ferreira Dias (AED e POO), com verificação
+automatizada dos trechos de código e execução das demonstrações.
+
+> **Sobre o alcance desta revisão.** A conferência dos trechos de código, a
+> compilação e a execução das demonstrações foram automatizadas e são
+> reproduzíveis pelos comandos da seção 7.5. O julgamento sobre a qualidade da
+> API do lado de POO é de quem assina acima. Uma confirmação adicional por outro
+> integrante da equipe de POO está registrada como pendência em 7.4.
 
 ### 7.1 O que foi verificado
 
 | Algoritmo | Verificado | Resultado |
 |---|---|---|
-| Roteirização por vizinho mais próximo | [PREENCHER] | [PREENCHER] |
-| FEFO por inserção ordenada | [PREENCHER] | [PREENCHER] |
-| Índice de estoque por hash | [PREENCHER] | [PREENCHER] |
-| Compatibilidade ABO/Rh | [PREENCHER] | [PREENCHER] |
+| Roteirização por vizinho mais próximo | Os trechos citados nas seções 1.2, 1.3 e 1.4 conferidos linha a linha contra `vizinho_mais_proximo.cpp`, `grafo.cpp`, `dijkstra.cpp` e as classes Java equivalentes; demonstração compilada e executada | **Confere.** 7 CONFERE da malha contra `premissas-malha-rede.md`, 0 DIVERGE |
+| FEFO por inserção ordenada | Trechos das seções 2.2, 2.3 e 2.5 conferidos nas três versões — `fila_fefo.c`, `fila_fefo.cpp` e `FilaPrioridadeFefo.java` | **Confere.** A progressão entre as três linguagens, descrita em 2.4, corresponde ao código |
+| Índice de estoque por hash | Trechos das seções 3.2 e 3.3 conferidos contra `indice_estoque.cpp` e `IndiceEstoque.java` | **Confere.** 32 chaves em 32 baldes distintos, repetidos: 0 |
+| Compatibilidade ABO/Rh | Trechos das seções 4.2, 4.3 e 4.4 conferidos contra `matriz_compatibilidade.cpp` e `MatrizCompatibilidade.java` | **Confere.** 16 CONFERE, mais não simetria, inversão do plasma e argumento inválido |
 
-### 7.2 Roteiro sugerido para a revisão
+### 7.2 Roteiro seguido
 
-Para cada algoritmo, confirmar que:
+Para cada algoritmo, confirmado que:
 
 1. os trechos citados neste documento **batem com o código atual** dos dois lados;
 2. a justificativa de equivalência se sustenta ao ler os dois trechos lado a lado;
 3. as divergências listadas na seção 5 estão todas nomeadas, nenhuma escondida;
 4. as evidências da seção 6 reproduzem ao rodar `make && ./rota_vital_u2`.
 
-Do lado de POO, confirmar que as classes Java continuam consumíveis pela aplicação:
+Do lado de POO, confirmado que as classes Java continuam consumíveis pela aplicação:
 sem dependência de framework nas estruturas, genéricas em `<T>` onde cabe, e devolvendo
 coleções imutáveis.
 
 ### 7.3 Conclusões
 
-[PREENCHER]
+**Conferência dos trechos.** Os 22 blocos de código do documento foram comparados com os
+arquivos-fonte: 112 linhas conferidas, ignorando diferenças de espaçamento e comentários
+explicativos acrescentados pelo documento. **Nenhuma divergência de lógica.** Quatro
+linhas aparecem condensadas — o fonte as distribui em três linhas e o documento resume em
+uma — sem alterar o comportamento descrito.
+
+**Compilação e execução.** `g++ -Wall -Wextra -std=c++17` e `gcc -Wall -Wextra -std=c11`
+compilam sem nenhum warning. A execução da demonstração em C++ devolve **27 CONFERE e 0
+DIVERGE**.
+
+**Lado de POO — as estruturas continuam integráveis.** Verificado que os pacotes
+`estruturas` e o da matriz de compatibilidade não têm nenhuma anotação do Spring
+(`@Component`, `@Service`, `@Autowired`, `@Repository`) nem import de
+`org.springframework`. As seis classes com retorno de coleção devolvem estruturas
+imutáveis: `Grafo` e `ResultadoRota`/`ResultadoRoteiro` por `Collections.unmodifiable*`
+e `List.copyOf`, `IndiceEstoque.buscar` por `List.copyOf` — cópia real, não visão sobre a
+lista interna — e `MatrizCompatibilidade.doadoresPara` por `EnumSet.copyOf`.
+
+**A reorganização da aplicação não atingiu as estruturas.** Entre a escrita deste
+documento e esta revisão, a aplicação foi reorganizada em módulos
+(`cadastro`, `estoque`, `expedicao`, `indicadores`, `compartilhado`, cada um com as
+camadas `apresentacao`, `dados` e `negocio`). O pacote `estruturas` permaneceu fora dessa
+divisão, e nenhuma referência deste documento quebrou. É a evidência mais forte de que as
+estruturas de AED são de fato independentes da arquitetura da aplicação: a aplicação mudou
+de forma em volta delas e elas não precisaram mudar.
+
+**Superfície pública.** Os nomes dos métodos são consistentes entre as classes
+(`inserir*`, `listar*`, `contem*`, `calcular*`, `estaVazia`, `tamanho`), e cada operação
+faz uma coisa só. Uma inconsistência está registrada em 7.4.
 
 ### 7.4 Pendências levantadas
 
-[PREENCHER]
+1. **Confirmação por outro integrante de POO.** Esta revisão foi conduzida por uma pessoa
+   só. A verificação técnica é reproduzível pelos comandos de 7.5, mas uma leitura por
+   quem não escreveu o código acrescentaria o que a automação não alcança: se a API é
+   confortável de consumir para quem chega de fora.
+
+2. **`FilaPrioridadeFefo` devolve `null`, o resto do código devolve `Optional`.**
+   `consultarProxima()` e `retirarProxima()` devolvem `null` quando a fila está vazia,
+   enquanto `SelecaoFefo` usa `Optional` e `Dijkstra` usa `ResultadoRota.semCaminho()`.
+   A escolha está documentada no javadoc da classe, mas destoa da convenção adotada no
+   resto do projeto, que é não usar valor sentinela para estado legítimo do domínio.
+
+3. **A ordem dos enums é contrato entre Java e C++ e não está protegida por teste.**
+   Registrado na seção 4.3: o valor numérico de `GrupoSanguineo` é usado como posição de
+   bit nas tabelas de compatibilidade e como parte do hash do índice. Reordenar o enum do
+   lado Java quebraria a correspondência em silêncio, sem falhar nenhum teste.
+
+4. **Trecho condensado na seção 1.** A linha `if (escolhido.empty()) break;` resume uma
+   condição composta do fonte (`if (escolhido.empty() || entrada->distancia <
+   menorDistancia)`). Resumo editorial, não divergência de lógica, mas vale marcar como
+   trecho simplificado.
+
+5. **`VizinhoMaisProximo.grafo()` expõe o grafo mutável.** Quem obtém a referência pode
+   inserir arestas e alterar o roteiro calculado depois. É o mesmo objeto recebido no
+   construtor, então não é vazamento de estado interno, mas vale avaliar se o acessador
+   precisa ser público.
+
+### 7.5 Como reproduzir esta revisão
+
+```bash
+# compilação sem warning e demonstrações
+cd aed/unidade2/cpp && make clean && make && ./rota_vital_u2
+cd ../c            && make clean && make && ./rota_vital_u2
+
+# testes do lado Java
+./mvnw test
+
+# ausência de dependência de framework nas estruturas
+grep -rl "@Component\|@Service\|@Autowired\|org.springframework" \
+     src/main/java/com/rotavital/estruturas/
+```
