@@ -144,7 +144,7 @@ As duas primeiras interfaces invertem a dependência: o contexto que pergunta pu
 
 ```bash
 ./mvnw test                                                            # tudo: unitários, Cucumber, integração e a trava de cobertura
-./mvnw test -Dtest='**/negocio/dominio/*Test' -Djacoco.skip=true       # só o domínio: 132 testes, sem banco e sem Spring
+./mvnw test -Dtest='**/negocio/dominio/*Test' -Djacoco.skip=true       # só o domínio: 135 testes, sem banco e sem Spring
 ./mvnw test -Dtest=CucumberTest -Djacoco.skip=true                     # só o BDD: os cenários Gherkin
 ```
 
