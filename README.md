@@ -491,8 +491,9 @@ e [docs/deploy.md](docs/deploy.md).
 
 ## Entrega 04 · POO (Módulo II)
 
-**Status:** código, testes e README entregues em 12/11/2026. Screencasts a
-publicar (roteiro pronto). Validação com o monitor a registrar.
+**Status:** código, testes e README entregues em 12/11/2026. Validação com o
+monitor, ensaio e demonstração do produto feitos em sala, na apresentação final.
+Screencasts a publicar (roteiro pronto).
 
 **Artefatos**
 
@@ -641,10 +642,11 @@ verdes: `MatrizCompatibilidadeTest`, `SelecaoFefoTest`,
 | Item | Por quê |
 |---|---|
 | Screencasts (PI3-210, PI3-211) | exigem gravação com áudio pelo grupo; o roteiro minuto a minuto está pronto em [docs/roteiro-screencasts-e04.md](docs/roteiro-screencasts-e04.md) |
-| Validação com o monitor (PI3-209) | depende de agenda; registrar aqui a data quando acontecer |
-| Ensaio cronometrado da apresentação (PI3-221) | exige o grupo reunido; roteiro com tempos em [docs/apresentacao-final-poo.md](docs/apresentacao-final-poo.md) |
 | Telas Angular para HU-04 e HU-05 | a SPA consome a mesma API e as telas novas foram feitas no Thymeleaf, que é renderizado pelo próprio Spring; a versão Angular fica para o backlog (PI3-38, sem responsável) |
 | `Veiculo` | entidade modelada e não integrada; nenhuma história a pede, e removê-la mudaria o diagrama de domínio sem ganho funcional |
+
+Feitos em sala, na apresentação final de POO: a validação com o monitor
+(PI3-209), o ensaio do grupo (PI3-221) e a demonstração do produto (PI3-219).
 
 ## Pendências da Unidade 2, com justificativa (PI3-225, PI3-240)
 
@@ -652,12 +654,10 @@ Registro de 17/11/2026, para a entrega final. Cada item diz por que ficou aberto
 
 ### POO
 
-Os itens da Entrega 04 estão na tabela acima (PI3-203). Depois dela, entraram:
-
-| Item | Por quê |
-|---|---|
-| Demonstração curta (PI3-219) | o roteiro de 1 minuto está pronto em [docs/roteiro-demonstracao.md](docs/roteiro-demonstracao.md); a versão em vídeo reaproveita um trecho do screencast de uso, que ainda não foi publicado |
-| Revisão conjunta AED + POO (PI3-229) | exige reunião dos responsáveis pelas duas disciplinas; a seção 7 de [docs/U2-traducao-c-java.md](docs/U2-traducao-c-java.md) traz o roteiro e os campos a preencher |
+Os itens da Entrega 04 estão na tabela acima (PI3-203). Os que entraram depois
+fecharam: a demonstração do produto (PI3-219) foi feita em sala, e a revisão
+conjunta AED + POO (PI3-229) foi registrada na seção 7 de
+[docs/U2-traducao-c-java.md](docs/U2-traducao-c-java.md) (PR #119).
 
 ### SO
 

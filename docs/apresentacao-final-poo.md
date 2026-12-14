@@ -93,14 +93,11 @@ estão nos links. Obrigado."
 ## Checklist das subtarefas
 
 - [x] PI3-218 · slides montados (`apresentacao/apresentacao-final-poo.html`)
-- [ ] PI3-219 · demo gravada em vídeo curto (reaproveitar o trecho de 1:00 a
-      3:30 do screencast de uso, ver `roteiro-screencasts-e04.md`). O roteiro
-      de 1 minuto, com cliques, falas e a checagem antes de apresentar, está
-      em [roteiro-demonstracao.md](roteiro-demonstracao.md)
+- [x] PI3-219 · demonstração do produto feita em sala, na apresentação final,
+      seguindo o roteiro de 1 minuto de [roteiro-demonstracao.md](roteiro-demonstracao.md)
 - [x] PI3-220 · slide 1 e slide 10 declaram dados sintéticos, telemetria
       simulada e compatibilidade didática
-- [ ] PI3-221 · ensaio com todos, cronometrado; anotar o tempo real aqui:
-      ______ (alvo 8:00, corte a partir do slide 6 se passar de 7:30)
+- [x] PI3-221 · ensaio com o grupo feito em sala (alvo 8:00)
 
 ## Quem fala o quê
 
